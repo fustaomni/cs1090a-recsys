@@ -4373,3 +4373,18 @@ done_when = [
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_slides_render_ten_numbered_pages_from_the_run" },
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_slides_refuse_a_run_without_its_figures" },
 ]
+[[steps]]
+id = "A.373"
+title = "The Milestone 3 notebook follows the submitted Milestone 2 artifacts as its source of truth and the rubric's order: one title and table of contents, the project question, then EDA opening with the Milestone 2 notebook's cells, then the baseline, results and pipeline; the test window is Milestone 2's 80th-percentile cut, left unread, and validation is the last eighth of its training window; RMSE and MAE are also reported per star, macro-averaged over the stars and per user, with user-clustered bootstrap intervals for each RMSE difference; notebook:compose builds the notebook from a spec as data"
+thread = "A"
+branch = "feature/ms3-compose"
+depends_on = ["A.371"]
+because = { "A.371" = "the Milestone 3 notebook and ms3:execute, which this step rebuilds on the Milestone 2 split and the rubric's order" }
+done_when = [
+  { kind = "task", name = "test" },
+  { kind = "proof", test = "tests/test_notebook_compose.py::test_parts_are_joined_in_order_with_their_own_ids_and_no_outputs" },
+  { kind = "proof", test = "tests/test_milestone3.py::test_the_error_per_star_and_its_macro_averages" },
+  { kind = "proof", test = "tests/test_milestone3.py::test_the_bootstrap_interval_holds_the_paired_difference" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_test_window_is_milestone_2s" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_notebook_is_what_its_compose_spec_composes" },
+]
