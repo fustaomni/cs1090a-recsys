@@ -1,0 +1,136 @@
+# tests/test_ms3_notebook.py
+"""The Milestone 3 notebook runs top to bottom and the slides render from its run (A.371, A.372).
+
+The notebook is executed as ms3:execute executes it, in batch in a fresh kernel by nbclient, on
+tables this test writes; its sections, its results and its figures are read back, and the
+slides are rendered from that same run.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import nbformat
+import pytest
+from ms2_fixture import MOVIES, RATINGS, USERS
+
+import ms3_execute
+import ms3_slides
+from nonvacuous import nonempty
+
+SECTIONS = ("Project question", "EDA", "Baseline model", "Results", "The modeling pipeline")
+FIELDS = (
+    "windows",
+    "rating_shares",
+    "per_user",
+    "per_movie",
+    "months",
+    "movie_mean_spread",
+    "user_means",
+    "genres",
+    "by_gender",
+    "by_age",
+    "validation_buckets",
+    "tuning",
+    "chosen",
+    "scores",
+    "rmse_by_history",
+    "baseline_gain_over_mean_percent",
+    "figures",
+)
+MODELS = ("global mean", "user mean", "movie mean", "bias, no penalty", "ridge bias baseline")
+
+
+def _data(directory: Path) -> Path:
+    folder = directory / "ml-1m"
+    folder.mkdir()
+    for name, rows in (("ratings.dat", RATINGS), ("users.dat", USERS), ("movies.dat", MOVIES)):
+        (folder / name).write_bytes(("\n".join(rows) + "\n").encode("latin-1"))
+    return folder
+
+
+@pytest.fixture(scope="module")
+def run(tmp_path_factory: pytest.TempPathFactory) -> tuple[Any, dict[str, Any], Path]:
+    directory = tmp_path_factory.mktemp("ms3")
+    out = directory / "run"
+    executed = ms3_execute.execute(ms3_execute.NOTEBOOK, _data(directory), out)
+    notebook = nbformat.read(executed, as_version=4)
+    found: dict[str, Any] = json.loads((out / "results.json").read_text(encoding="utf-8"))
+    return notebook, found, out
+
+
+def test_the_notebook_opens_with_the_group_and_a_table_of_contents() -> None:
+    notebook = nbformat.read(ms3_execute.NOTEBOOK, as_version=4)
+    opening = notebook.cells[0].source
+    assert "Canvas project group 34" in opening
+    assert "Table of contents" in opening
+    for section in nonempty(SECTIONS):
+        assert f"]({'#' + section.lower().replace(' ', '-')})" in opening
+
+
+def test_every_section_the_milestone_requires_is_present_in_order() -> None:
+    notebook = nbformat.read(ms3_execute.NOTEBOOK, as_version=4)
+    headings = [
+        line[2:].strip()
+        for cell in notebook.cells
+        if cell.cell_type == "markdown"
+        for line in cell.source.splitlines()
+        if line.startswith("# ")
+    ]
+    assert [h for h in headings if h in SECTIONS] == list(SECTIONS)
+
+
+def test_the_committed_notebook_carries_no_outputs() -> None:
+    notebook = nbformat.read(ms3_execute.NOTEBOOK, as_version=4)
+    code = [cell for cell in notebook.cells if cell.cell_type == "code"]
+    assert all(not cell.get("outputs") for cell in nonempty(code))
+
+
+def test_the_notebook_runs_and_records_every_result(run: tuple[Any, dict[str, Any], Path]) -> None:
+    notebook, found, _ = run
+    errors = [
+        output
+        for cell in notebook.cells
+        if cell.cell_type == "code"
+        for output in cell.outputs
+        if output.output_type == "error"
+    ]
+    assert errors == []
+    assert [field for field in FIELDS if field not in found] == []
+    assert tuple(found["scores"]) == MODELS
+    assert len(found["tuning"]) == 25
+
+
+def test_the_test_window_is_never_scored(run: tuple[Any, dict[str, Any], Path]) -> None:
+    _, found, _ = run
+    for scored in nonempty(found["scores"].values()):
+        assert scored["overall"]["ratings"] == found["windows"]["validation"]
+
+
+def test_every_figure_is_titled_with_labelled_axes(run: tuple[Any, dict[str, Any], Path]) -> None:
+    _, found, out = run
+    assert len(found["figures"]) == 9
+    for figure in nonempty(found["figures"]):
+        assert figure["title"] and figure["x"] and figure["y"]
+        assert (out / "figures" / f"{figure['name']}.png").is_file()
+
+
+def test_the_slides_render_ten_numbered_pages_from_the_run(
+    run: tuple[Any, dict[str, Any], Path], tmp_path: Path
+) -> None:
+    _, _, out = run
+    pdf = ms3_slides.render(out, tmp_path)
+    pages = re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes())
+    assert len(pages) == 10
+
+
+def test_the_slides_refuse_a_run_without_its_figures(
+    run: tuple[Any, dict[str, Any], Path], tmp_path: Path
+) -> None:
+    _, found, _ = run
+    (tmp_path / "results.json").write_text(json.dumps(found), encoding="utf-8")
+    with pytest.raises(SystemExit, match="ms3:execute"):
+        ms3_slides.render(tmp_path, tmp_path / "out")

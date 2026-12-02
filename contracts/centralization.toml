@@ -336,6 +336,16 @@ class = "project"
 reason = "this recommender fitted model as a governed artifact (A.100)"
 
 [[capabilities]]
+id = "task:ms3:execute"
+class = "project"
+reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the verified MovieLens 1M and saved with its figures (A.371)"
+
+[[capabilities]]
+id = "task:ms3:slides"
+class = "project"
+reason = "this recommender Milestone 3 slides, rendered as one numbered PDF from a notebook run (A.372)"
+
+[[capabilities]]
 id = "task:model:fit"
 class = "project"
 reason = "this recommender fitted model as a governed artifact (A.100)"
@@ -384,6 +394,21 @@ reason = "this study's re-run of a recorded MovieLens evaluation from its eviden
 id = "script:scripts/milestone2.py"
 class = "project"
 reason = "this recommender Milestone 2 walking skeleton, from the verified archive to the proposal line (A.244)"
+
+[[capabilities]]
+id = "script:scripts/milestone3.py"
+class = "project"
+reason = "this recommender Milestone 3 exploration, ridge bias baseline and per-bucket scoring, by pure functions (A.370)"
+
+[[capabilities]]
+id = "script:scripts/ms3_execute.py"
+class = "project"
+reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the verified MovieLens 1M and saved with its figures (A.371)"
+
+[[capabilities]]
+id = "script:scripts/ms3_slides.py"
+class = "project"
+reason = "this recommender Milestone 3 slides, rendered as one numbered PDF from a notebook run (A.372)"
 
 [[capabilities]]
 id = "script:scripts/wrangling.py"
