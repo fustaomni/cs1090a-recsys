@@ -4335,3 +4335,41 @@ done_when = [
   { kind = "proof", test = "tests/test_history_publish.py::test_the_lift_disables_the_whole_ruleset_and_the_restore_puts_its_contract_back" },
   { kind = "task", name = "check" },
 ]
+[[steps]]
+id = "A.370"
+title = "Milestone 3's exploration, baseline and scoring are pure functions in scripts/milestone3.py: per-month, per-user and per-movie counts, the spread of movie means by rating count, genre and demographic means, the ridge regression on user and movie indicators fitted exactly by alternating closed-form updates and tuned on the validation window only, and RMSE and MAE overall and per history bucket"
+thread = "A"
+branch = "feature/ms3"
+depends_on = ["A.326"]
+because = { "A.326" = "the wrangling module whose readers, records and three-way split Milestone 3 builds on" }
+done_when = [
+  { kind = "task", name = "test" },
+  { kind = "proof", test = "tests/test_milestone3.py::test_the_bias_fit_reaches_the_ridge_minimiser" },
+  { kind = "proof", test = "tests/test_milestone3.py::test_tuning_keeps_the_penalties_with_the_lowest_validation_error" },
+  { kind = "proof", test = "tests/test_milestone3.py::test_each_window_rating_is_scored_in_exactly_one_bucket" },
+]
+[[steps]]
+id = "A.371"
+title = "The Milestone 3 notebook opens with the Canvas group, its members and a table of contents, then shows in order the project question, the EDA with each plot's finding and decision, the baseline model, its validation results per bucket and the modeling pipeline; ms3:execute runs it top to bottom in a fresh kernel on the verified MovieLens 1M and saves it with its results and figures, and the test window is never scored"
+thread = "A"
+branch = "feature/ms3"
+depends_on = ["A.370"]
+because = { "A.370" = "the tested functions the notebook only calls" }
+done_when = [
+  { kind = "task", name = "test" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_every_section_the_milestone_requires_is_present_in_order" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_notebook_runs_and_records_every_result" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_test_window_is_never_scored" },
+]
+[[steps]]
+id = "A.372"
+title = "ms3:slides renders the Milestone 3 presentation as one PDF of ten numbered slides, one point each with its presenter, every number read from the notebook run's results and every chart a figure that run saved, refusing a run that lacks a figure"
+thread = "A"
+branch = "feature/ms3"
+depends_on = ["A.371"]
+because = { "A.371" = "the notebook run whose results and figures the slides are rendered from" }
+done_when = [
+  { kind = "task", name = "test" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_slides_render_ten_numbered_pages_from_the_run" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_slides_refuse_a_run_without_its_figures" },
+]
