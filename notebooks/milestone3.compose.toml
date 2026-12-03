@@ -66,7 +66,8 @@ interval from a bootstrap that resamples users.
 the training ratings. The EDA below shows that users and movies differ systematically in their
 average rating and that many movies have few ratings, so the reference is now the regularised
 bias model, which captures both effects; the training mean is still scored, so Milestone 2's
-question is answered as well. The split is unchanged: the 200,045 ratings from 2000-12-02 on are
+question is answered as well. The split is unchanged: the {{/windows/test|,}} ratings from
+{{/cuts/test|date}} on are
 the test window and are not read before Milestone 4. As Milestone 2 planned, every setting is
 tuned inside the training window, on its last eighth in time. Because 1-star ratings are only
 5.6% of all ratings, the error is also reported for each star and averaged over the five stars.
@@ -138,7 +139,8 @@ source = '''
 
 Milestone 2's split is kept as it was: every rating from its cut on is the test window, and
 nothing in this notebook reads it. The ratings before the cut are divided once more in time:
-their last eighth is the validation window, on which every setting is chosen and every result
+their last eighth, from the evaluation protocol's 0.7 quantile of rating time, is the validation
+window, on which every setting is chosen and every result
 below is measured, and the earlier seven eighths are the training window the models are fitted
 on. Every plot below uses ratings before the test cut only; the distributions use the training
 window.
@@ -147,10 +149,14 @@ window.
 [[parts.cells]]
 kind = "code"
 source = '''
-# Milestone 2's cut (`cutoff`) and split (`split`) are reused; the test window stays unread.
-validation_cut = wrangling.time_cutoff(split.train, 0.875)
-inner = wrangling.split_at(split.train, validation_cut)
-train, validation = inner.train, inner.test
+import evaluation_protocol
+
+# The windows are the evaluation protocol's, the three Milestone 2 delivered; the test window,
+# from Milestone 2's cut (`cutoff`), stays unread.
+windows = evaluation_protocol.project_split(ratings)
+if windows.test_cutoff != cutoff:
+    raise ValueError("the protocol's test cut is not Milestone 2's")
+train, validation, validation_cut = windows.train, windows.validation, windows.validation_cutoff
 results["windows"] = {
     "train": len(train),
     "validation": len(validation),
@@ -273,9 +279,10 @@ print(f"Ratings before the test cut run from {months[0]} to {months[-1]}; the bu
 kind = "markdown"
 source = '''
 **What it shows.** Every rating before the test cut falls between April and early December
-2000. The validation window is the last eighth of them: 100,021 ratings submitted from
-2000-11-22 up to the cut on 2000-12-02, about ten days. The training window is the 700,143
-ratings before it. The 200,045 test ratings after the cut stretch to February 2003 (Milestone 2)
+2000. The validation window is the last eighth of them: {{/windows/validation|,}} ratings
+submitted from {{/cuts/validation|date}} up to the cut on {{/cuts/test|date}}, about ten days. The
+training window is the {{/windows/train|,}} ratings before it. The {{/windows/test|,}} test ratings
+after the cut stretch to February 2003 (Milestone 2)
 at a far lower rate per month.
 
 **How it affects the plan.** Validation is the slice of time closest to the test window, which
@@ -314,10 +321,15 @@ for row in spread:
 kind = "markdown"
 source = '''
 **What it shows.** The spread of movie means shrinks as their rating counts grow: the standard
-deviation of the means is 1.12 stars for the 336 movies with 1 to 4 training ratings, 0.70 for
-5 to 19, 0.63 for 20 to 99, 0.56 for 100 to 499 and 0.38 for the 388 movies with 500 or more.
-831 of the 3,633 movies in the training window have fewer than 20 ratings; the median movie has
-86. Much of a sparse movie's distance from the average is noise.
+deviation of the means is {{/movie_mean_spread/from=1/sd_of_means|.2f}} stars for the
+{{/movie_mean_spread/from=1/movies|.0f}} movies with 1 to 4 training ratings,
+{{/movie_mean_spread/from=5/sd_of_means|.2f}} for 5 to 19,
+{{/movie_mean_spread/from=20/sd_of_means|.2f}} for 20 to 99,
+{{/movie_mean_spread/from=100/sd_of_means|.2f}} for 100 to 499 and
+{{/movie_mean_spread/from=500/sd_of_means|.2f}} for the
+{{/movie_mean_spread/from=500/movies|.0f}} movies with 500 or more. {{/per_movie/under_20|,}} of
+the {{/per_movie/movies|,}} movies in the training window have fewer than 20 ratings; the median
+movie has {{/per_movie/median}}. Much of a sparse movie's distance from the average is noise.
 
 **How it affects the plan.** This is the case for shrinking each movie's offset toward zero, so
 the baseline has a movie penalty, λ_movie, tuned on validation beside the user penalty, and it is
@@ -457,10 +469,14 @@ display(Markdown("\n".join(rows)))
 [[parts.cells]]
 kind = "markdown"
 source = '''
-**What it shows.** 73,740 of the 100,021 validation ratings (73.7%) come from users with no
-training rating, 26,247 (26.2%) are warm, and new movies are almost absent (15 new-movie and 19
-both-new ratings). Of the 945 users who rate in the validation window, 530 have no training
-rating. Milestone 2 found the same pattern in the test window, where 47.7% of ratings come from
+**What it shows.** {{/validation_buckets/new-user|,}} of the {{/windows/validation|,}} validation
+ratings ({{/validation_buckets/new-user over /windows/validation|.1%}}) come from users with no
+training rating, {{/validation_buckets/warm|,}}
+({{/validation_buckets/warm over /windows/validation|.1%}}) are warm, and new movies are almost
+absent ({{/validation_buckets/new-movie}} new-movie and {{/validation_buckets/both-new}} both-new
+ratings). Of the {{/intervals/all validation ratings: baseline minus global mean/users|.0f}} users
+who rate in the validation window,
+{{/intervals/new users: baseline minus global mean/users|.0f}} have no training rating. Milestone 2 found the same pattern in the test window, where 47.7% of ratings come from
 new users.
 
 **How it affects the plan.** This is the finding that most changes our plan. The overall error
@@ -646,25 +662,52 @@ display(Markdown("\n".join(rows)))
 [[parts.cells]]
 kind = "markdown"
 source = '''
-**Where the baseline does well.** Tuning chose λ_user = 25 and λ_movie = 0. Overall the baseline
-lowers the validation RMSE from 1.143 for the mean model to 0.979, 14.3% lower, and the MAE from
-0.947 to 0.776. The difference, -0.163 RMSE, has a 95% interval of [-0.179, -0.148] with the 945
-validation users resampled, so Milestone 2's question is answered on validation: the baseline
-beats the training mean, overall and for new users (-0.152, [-0.167, -0.137]). It also beats the
-movie mean overall, by less (-0.013, [-0.022, -0.006]). On warm ratings it is the best of the
-five models, 0.920 against 1.118 for the mean model and 0.938 for the unpenalised fit, so the
-user penalty helps there by damping the offsets of users with few ratings.
+**Where the baseline does well.** Tuning chose λ_user = {{/chosen/lam_user|.0f}} and λ_movie =
+{{/chosen/lam_movie|.0f}}. Overall the baseline lowers the validation RMSE from
+{{/scores/global mean/overall/rmse|.3f}} for the mean model to
+{{/scores/ridge bias baseline/overall/rmse|.3f}}, {{/baseline_gain_over_mean_percent|.1f}}%
+lower, and the MAE from {{/scores/global mean/overall/mae|.3f}} to
+{{/scores/ridge bias baseline/overall/mae|.3f}}. The difference,
+{{/intervals/all validation ratings: baseline minus global mean/difference|.3f}} RMSE, has a 95%
+interval of [{{/intervals/all validation ratings: baseline minus global mean/low|.3f}},
+{{/intervals/all validation ratings: baseline minus global mean/high|.3f}}] with the
+{{/intervals/all validation ratings: baseline minus global mean/users|.0f}} validation users
+resampled, so Milestone 2's question is answered on validation: the baseline beats the training
+mean, overall and for new users
+({{/intervals/new users: baseline minus global mean/difference|.3f}},
+[{{/intervals/new users: baseline minus global mean/low|.3f}},
+{{/intervals/new users: baseline minus global mean/high|.3f}}]). It also beats the movie mean
+overall, by less
+({{/intervals/all validation ratings: baseline minus movie mean/difference|.3f}},
+[{{/intervals/all validation ratings: baseline minus movie mean/low|.3f}},
+{{/intervals/all validation ratings: baseline minus movie mean/high|.3f}}]). On warm ratings it
+is the best of the five models, {{/scores/ridge bias baseline/buckets/warm/rmse|.3f}} against
+{{/scores/global mean/buckets/warm/rmse|.3f}} for the mean model and
+{{/scores/bias, no penalty/buckets/warm/rmse|.3f}} for the unpenalised fit, so the user penalty
+helps there by damping the offsets of users with few ratings.
 
-**Where it does poorly.** On the new-user bucket, 73.7% of the window, it has no user offset and
-predicts the mean plus the movie's offset, so it is no better than the movie mean: 0.999 against
-0.997, a difference of +0.0015 whose interval, [-0.0001, +0.0031], includes zero. The both-new
-ratings fall back to the global mean (1.605, 19 ratings). Per star, it pulls predictions toward
-the middle of the scale: its RMSE is 0.54 on 4-star and 0.68 on 3-star ratings but 1.32 on
-2-star and 2.01 on 1-star ratings, so its RMSE averaged over the five stars, 1.135, is no better
-than the unpenalised fit's (1.135) and only a little better than the movie mean's (1.151): the
-penalty that lowers the overall error does not help the rare stars. By history, users with 1 to
-19 training ratings have the highest error (1.044, above the new users' 0.999), and the error
-does not fall steadily with history (0.864 for 20 to 49 ratings, 1.004 for 500 or more).
+**Where it does poorly.** On the new-user bucket,
+{{/validation_buckets/new-user over /windows/validation|.1%}} of the window, it has no user
+offset and predicts the mean plus the movie's offset, so it is no better than the movie mean:
+{{/scores/ridge bias baseline/buckets/new-user/rmse|.3f}} against
+{{/scores/movie mean/buckets/new-user/rmse|.3f}}, a difference of
+{{/intervals/new users: baseline minus movie mean/difference|+.4f}} whose interval,
+[{{/intervals/new users: baseline minus movie mean/low|+.4f}},
+{{/intervals/new users: baseline minus movie mean/high|+.4f}}], includes zero. The both-new
+ratings fall back to the global mean ({{/scores/ridge bias baseline/buckets/both-new/rmse|.3f}},
+{{/validation_buckets/both-new}} ratings). Per star, it pulls predictions toward the middle of
+the scale: its RMSE is {{/scores/ridge bias baseline/per_star/4/rmse|.2f}} on 4-star and
+{{/scores/ridge bias baseline/per_star/3/rmse|.2f}} on 3-star ratings but
+{{/scores/ridge bias baseline/per_star/2/rmse|.2f}} on 2-star and
+{{/scores/ridge bias baseline/per_star/1/rmse|.2f}} on 1-star ratings, so its RMSE averaged over
+the five stars, {{/scores/ridge bias baseline/macro_star/rmse|.3f}}, is no better than the
+unpenalised fit's ({{/scores/bias, no penalty/macro_star/rmse|.3f}}) and only a little better
+than the movie mean's ({{/scores/movie mean/macro_star/rmse|.3f}}): the penalty that lowers the
+overall error does not help the rare stars. By history, users with 1 to 19 training ratings have
+the highest error ({{/rmse_by_history/from=1/rmse|.3f}}, above the new users'
+{{/rmse_by_history/from=0/rmse|.3f}}), and the error does not fall steadily with history
+({{/rmse_by_history/from=20/rmse|.3f}} for 20 to 49 ratings,
+{{/rmse_by_history/from=500/rmse|.3f}} for 500 or more).
 
 **What changes next.** The next models add what the baseline lacks, each judged against it on
 the same validation window per bucket, per star and averaged over the stars: features a new user
@@ -698,7 +741,8 @@ verified ml-1m files ──► read and judge (Milestone 2) ──► one global
 1. **Data.** The three verified MovieLens 1M files, judged by the Milestone 2 quality contract;
    the raw files are never changed.
 2. **Split.** Milestone 2's single global time split at the 80th percentile of rating times
-   (2000-12-02): the 200,045 later ratings are the test window. Inside the 800,164 earlier
+   ({{/cuts/test|date}}): the {{/windows/test|,}} later ratings are the test window. Inside the
+   {{/windows/train plus /windows/validation|,}} earlier
    ratings, the last eighth in time is the validation window and the rest the training window.
 3. **Preprocessing and features.** Every feature is computed from ratings strictly before the
    rating it predicts: user and movie offsets and counts, genre indicators, and gender, age and

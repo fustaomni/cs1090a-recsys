@@ -20,7 +20,10 @@ from pydantic import Field, model_validator
 
 from contract_base import Contract, from_document
 from evaluation_evidence import EvaluationEvidence
-from wrangling import Rating
+from wrangling import Rating, ThreeWaySplit, split_three
+
+# THE ONE OWNER OF THE SPLIT (A.374): every stage after Milestone 2 cuts where this file says.
+PROTOCOL = Path(__file__).resolve().parents[1] / "contracts" / "evaluation-protocol.toml"
 
 
 class Split(Contract):
@@ -100,3 +103,9 @@ def audit_split(train: tuple[Rating, ...], test: tuple[Rating, ...], boundary: i
         cold_users=len({r.user_id for r in test} - users),
         cold_movies=len({r.movie_id for r in test} - movies),
     )
+
+
+def project_split(ratings: tuple[Rating, ...]) -> ThreeWaySplit:
+    """The project's three windows: split_three at the declared protocol's two quantiles."""
+    split = load(PROTOCOL).split
+    return split_three(ratings, split.validation_quantile, split.test_quantile)

@@ -60,7 +60,8 @@ def _data(directory: Path) -> Path:
 def run(tmp_path_factory: pytest.TempPathFactory) -> tuple[Any, dict[str, Any], Path]:
     directory = tmp_path_factory.mktemp("ms3")
     out = directory / "run"
-    executed = ms3_execute.execute(ms3_execute.NOTEBOOK, _data(directory), out)
+    # A few synthetic ratings: a group they lack reads as not measured (A.375).
+    executed = ms3_execute.execute(ms3_execute.NOTEBOOK, _data(directory), out, strict=False)
     notebook = nbformat.read(executed, as_version=4)
     found: dict[str, Any] = json.loads((out / "results.json").read_text(encoding="utf-8"))
     return notebook, found, out
@@ -148,8 +149,63 @@ def test_the_test_window_is_milestone_2s(run: tuple[Any, dict[str, Any], Path]) 
     assert windows["test"] == ms2["split"]["test"]
     assert windows["train"] + windows["validation"] == ms2["split"]["train"]
     assert found["cuts"]["test"] == ms2["split"]["cutoff"]
+    audit = ms2["split_audit"]["windows"]
+    assert windows["train"] == audit["train"]["ratings"]
+    assert windows["validation"] == audit["validation"]["ratings"]
     baseline = found["scores"]["ridge bias baseline"]
     assert {"per_star", "macro_star", "macro_user"} <= set(baseline)
+
+
+# Numbers a Milestone 3 markdown cell may state by hand, each with why it is no run result.
+STATED = {
+    "2.4": "the title rule's height in points",
+    "0.7": "the evaluation protocol's validation quantile",
+    "95%": "the confidence level of every interval, a design choice",
+    "5.6%": "Milestone 2's submitted 1-star share of all ratings",
+    "47.7%": "Milestone 2's submitted share of test ratings from new users",
+}
+NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+|\d*\.\d+%?|\d+%")
+
+
+def test_a_placeholder_is_filled_from_the_results_and_a_wrong_one_is_named() -> None:
+    """A.375: a placeholder takes its value and format from results; a wrong pointer is named."""
+    v4 = nbformat.v4
+    results = {
+        "windows": {"train": 700144, "validation": 100020},
+        "cuts": {"test": 975768738},
+        "spread": [{"from": 1.0, "sd": 1.1162}, {"from": 5.0, "sd": None}],
+    }
+    text = (
+        "{{/windows/train|,}} then {{/windows/validation over /windows/train|.1%}} on "
+        "{{/cuts/test|date}}; {{/spread/from=1/sd|.2f}}, {{/spread/from=5/sd|.2f}}, "
+        "{{/spread/from=500/sd|.2f}}, {{/windows/train plus /windows/validation|,}}"
+    )
+    notebook = v4.new_notebook(cells=[v4.new_markdown_cell(text)])
+    assert ms3_execute.fill(notebook, results, strict=False) == []
+    assert notebook.cells[0].source == (
+        "700,144 then 14.3% on 2000-12-02; 1.12, (not measured), (not measured), 800,164"
+    )
+    absent = "{{/windows/tset|,}}"
+    strict = v4.new_notebook(cells=[v4.new_markdown_cell(absent)])
+    assert ms3_execute.fill(strict, results, strict=True) == [absent]
+    malformed = "{{/windows/train|.2q}}"
+    lenient = v4.new_notebook(cells=[v4.new_markdown_cell(malformed)])
+    assert ms3_execute.fill(lenient, results, strict=False) == [malformed]
+
+
+def test_the_prose_states_no_result_number_by_hand() -> None:
+    """A.375: every result number in a Milestone 3 markdown cell is a placeholder."""
+    spec_path = ms3_execute.NOTEBOOK.with_suffix(".compose.toml")
+    spec = tomllib.loads(spec_path.read_text(encoding="utf-8"))
+    prose = [
+        cell["source"]
+        for part in spec["parts"]
+        for cell in part.get("cells", [])
+        if cell["kind"] == "markdown"
+    ]
+    assert len(prose) > 10, len(prose)
+    typed = {n for text in prose for n in NUMBER.findall(ms3_execute.PLACEHOLDER.sub("", text))}
+    assert sorted(typed - set(STATED)) == [], sorted(typed)
 
 
 def test_the_notebook_is_what_its_compose_spec_composes() -> None:
