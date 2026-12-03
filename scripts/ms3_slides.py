@@ -16,6 +16,8 @@ from typing import Any, Protocol, cast
 
 import matplotlib
 
+import evaluation_protocol
+
 matplotlib.use("Agg")
 
 import matplotlib.image as mpimg
@@ -52,6 +54,12 @@ def _image(fig: Figure, path: Path, box: tuple[float, float, float, float]) -> N
     ax = fig.add_axes(box)
     ax.imshow(mpimg.imread(path))
     ax.axis("off")
+
+
+def _split() -> str:
+    """The evaluation protocol's two quantile cuts, as the slides state them."""
+    split = evaluation_protocol.load(evaluation_protocol.PROTOCOL).split
+    return f"{split.validation_quantile} / {split.test_quantile}"
 
 
 class _Pages(Protocol):
@@ -237,7 +245,7 @@ def render(run: Path, out: Path) -> Path:
         fig = _page(9, "The modeling pipeline", first)
         steps = [
             "1  Verified ml-1m files, judged by the quality contract",
-            "2  Global time split from the evaluation protocol (0.8 / 0.9)",
+            f"2  Global time split from the evaluation protocol ({_split()})",
             "3  Features from the training window only, as of each rating's time",
             "4  Models: ridge / elastic net, kNN, matrix factorisation, gated mixture of experts",
             "5  Tune each on validation RMSE, at most 20 configurations per model",

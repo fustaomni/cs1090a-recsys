@@ -12,7 +12,10 @@ tuning_budget = 20
 primary_test = "user-level sign-flip permutation test of the paired per-user differences"
 practical_threshold = "contracts/practical-threshold.toml"
 
+# A.374: the one owner of the split. These are Milestone 2's delivered windows (A.350):
+# training before the 0.7 quantile of rating time, validation up to the 0.8 cut, test from it.
+# Every later stage takes its windows from evaluation_protocol.project_split.
 [split]
-protocol = "A, a global temporal split"
-validation_quantile = 0.8
-test_quantile = 0.9
+protocol = "A, a global temporal split into Milestone 2's three windows"
+validation_quantile = 0.7
+test_quantile = 0.8

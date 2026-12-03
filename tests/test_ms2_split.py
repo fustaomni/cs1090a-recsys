@@ -12,11 +12,17 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import re
+import tomllib
+from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 VALIDATION = 0.7
 TEST = 0.8
+ROOT = Path(__file__).resolve().parents[1]
+# A literal fraction handed to a cut function is a second owner of the split (A.374).
+LITERAL = re.compile(r"\b(?:time_cutoff|split_three)\([^)]*\d*\.\d")
 
 
 def _subject() -> ModuleType:
@@ -78,3 +84,50 @@ def test_no_training_or_validation_rating_reaches_past_its_window() -> None:
         test=split.test,
     )
     assert wrangling.split_audit(late)["leakage"] == "fail"
+
+
+def _protocol_split() -> Any:
+    protocol = importlib.import_module("evaluation_protocol")
+    return protocol.load(protocol.PROTOCOL).split
+
+
+def test_the_evaluation_protocol_declares_milestone_2s_cuts() -> None:
+    """A.374: the protocol owns the split, and it is the one Milestone 2 delivered."""
+    split = _protocol_split()
+    assert (split.validation_quantile, split.test_quantile) == (VALIDATION, TEST), split
+    notebook = (ROOT / "notebooks" / "milestone2.ipynb").read_text(encoding="utf-8")
+    for name, value in (("VALIDATION_FRACTION", VALIDATION), ("TRAINING_FRACTION", TEST)):
+        assert re.search(rf"{name} = {re.escape(str(value))}\b", notebook), name
+
+
+def test_the_project_split_is_the_protocols_three_windows() -> None:
+    """A.374: every stage after Milestone 2 takes its windows from project_split."""
+    wrangling = _subject()
+    protocol = importlib.import_module("evaluation_protocol")
+    ratings = _ratings(wrangling)
+    assert protocol.project_split(ratings) == wrangling.split_three(ratings, VALIDATION, TEST)
+
+
+def test_every_model_run_declares_the_protocols_split() -> None:
+    """A.374: a model-run declaration cuts where the protocol does."""
+    split = _protocol_split()
+    runs = sorted((ROOT / "contracts" / "model-runs").glob("*.toml"))
+    assert runs, "no model-run declaration"
+    declared = (split.validation_quantile, split.test_quantile)
+    found = {path.name: tomllib.loads(path.read_text(encoding="utf-8"))["cutoffs"] for path in runs}
+    wrong = [name for name, cut in found.items() if (cut["validation"], cut["test"]) != declared]
+    assert wrong == [], found
+
+
+def test_no_script_or_milestone_3_cell_states_a_split_fraction() -> None:
+    """A.374: no script and no Milestone 3 cell hands a cut function a fraction of its own."""
+    paths = sorted((ROOT / "scripts").glob("*.py"))
+    paths.append(ROOT / "notebooks" / "milestone3.compose.toml")
+    assert len(paths) > 1, paths
+    found = [
+        f"{path.name}:{number}"
+        for path in paths
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if LITERAL.search(line)
+    ]
+    assert found == [], found
