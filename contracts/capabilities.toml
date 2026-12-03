@@ -340,6 +340,12 @@ implementation = "scripts/ms3_slides.py"
 emits = "text"
 
 [[capabilities]]
+task = "notebook:pdf"
+version = "1.0.0"
+implementation = "scripts/notebook_pdf.py"
+emits = "text"
+
+[[capabilities]]
 task = "model:fit"
 version = "1.0.0"
 implementation = "scripts/model_run.py"
