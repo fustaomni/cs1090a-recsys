@@ -170,3 +170,39 @@ def test_error_by_history_groups_users_by_training_ratings() -> None:
     rows = milestone3.error_by_history(lambda _r: 3.0, window, TRAIN, [0, 1, 3])
     assert [row["from"] for row in rows] == [0.0, 3.0]
     assert all(math.isclose(row["rmse"], 1.0) for row in nonempty(rows))
+
+
+def test_the_error_per_star_and_its_macro_averages() -> None:
+    window = (Rating(1, 10, 1, 200), Rating(1, 20, 5, 201), Rating(2, 10, 5, 202))
+    scored = milestone3.score(lambda _r: 4.0, window, TRAIN)
+    assert set(scored["per_star"]) == {"1", "5"}
+    assert scored["per_star"]["1"]["rmse"] == pytest.approx(3.0)
+    assert scored["per_star"]["5"]["ratings"] == 2.0
+    assert scored["macro_star"]["rmse"] == pytest.approx(2.0)
+    assert scored["macro_star"]["mae"] == pytest.approx(2.0)
+    assert scored["macro_user"]["rmse"] == pytest.approx((math.sqrt(5) + 1) / 2)
+    assert scored["overall"]["rmse"] == pytest.approx(math.sqrt(11 / 3))
+
+
+def test_a_macro_average_of_no_groups_reports_no_error() -> None:
+    assert milestone3.macro([]) == {"groups": 0.0, "rmse": None, "mae": None}
+
+
+def test_the_bootstrap_interval_holds_the_paired_difference() -> None:
+    window = tuple(Rating(u, 10, 1 + (u + m) % 5, 200 + m) for u in range(1, 9) for m in range(4))
+    found = milestone3.bootstrap_difference(lambda _r: 3.0, lambda _r: 4.0, window, draws=300)
+    errors = [(3.0 - r.rating, 4.0 - r.rating) for r in window]
+    first = math.sqrt(sum(a * a for a, _ in errors) / len(errors))
+    second = math.sqrt(sum(b * b for _, b in errors) / len(errors))
+    assert found["difference"] == pytest.approx(first - second)
+    assert found["low"] <= found["difference"] <= found["high"]
+    assert (found["users"], found["draws"]) == (8.0, 300.0)
+    again = milestone3.bootstrap_difference(lambda _r: 3.0, lambda _r: 4.0, window, draws=300)
+    assert again == found
+
+
+def test_a_bootstrap_is_refused_on_no_ratings_or_no_draws() -> None:
+    with pytest.raises(ValueError, match="window"):
+        milestone3.bootstrap_difference(lambda _r: 3.0, lambda _r: 4.0, ())
+    with pytest.raises(ValueError, match="draw"):
+        milestone3.bootstrap_difference(lambda _r: 3.0, lambda _r: 4.0, TRAIN, draws=0)

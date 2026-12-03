@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
+import numpy as np
+
 from wrangling import HIGHEST, LOWEST, Movie, Rating, User
 
 BUCKETS = ("warm", "new-user", "new-movie", "both-new")
@@ -238,8 +240,13 @@ def score(
     users = {r.user_id for r in history}
     movies = {r.movie_id for r in history}
     errors: dict[str, list[float]] = {name: [] for name in BUCKETS}
+    by_star: dict[int, list[float]] = defaultdict(list)
+    by_user: dict[int, list[float]] = defaultdict(list)
     for r in window:
-        errors[bucket(r, users, movies)].append(predict(r) - r.rating)
+        error = predict(r) - r.rating
+        errors[bucket(r, users, movies)].append(error)
+        by_star[r.rating].append(error)
+        by_user[r.user_id].append(error)
     every = [e for name in BUCKETS for e in errors[name]]
 
     def summary(values: list[float]) -> dict[str, float | None]:
@@ -251,7 +258,16 @@ def score(
             "mae": sum(abs(e) for e in values) / len(values),
         }
 
-    return {"overall": summary(every), "buckets": {name: summary(errors[name]) for name in BUCKETS}}
+    # MILESTONE 2 FIXED THE ERROR PER STAR (A.373): 1-star is 5.6% of ratings, so each star's
+    # error and their unweighted mean are reported, and the per-user mean beside them.
+    stars = {str(star): summary(by_star[star]) for star in sorted(by_star)}
+    return {
+        "overall": summary(every),
+        "buckets": {name: summary(errors[name]) for name in BUCKETS},
+        "per_star": stars,
+        "macro_star": macro(list(stars.values())),
+        "macro_user": macro([summary(values) for values in by_user.values()]),
+    }
 
 
 def tune_biases(
@@ -294,3 +310,61 @@ def error_by_history(
             rmse = math.sqrt(sum(e * e for e in errors) / len(errors))
             rows.append({"from": float(low), "ratings": float(len(errors)), "rmse": rmse})
     return rows
+
+
+def macro(rows: Sequence[dict[str, float | None]]) -> dict[str, float | None]:
+    """The unweighted mean of each group's RMSE and MAE, so a small group counts as much.
+
+    Macro-averaged over the stars, it is the imbalance-robust error of ordinal evaluation
+    (Baccianella et al., 2009); over users, each user counts once however many ratings they have.
+    """
+    rmse: list[float] = []
+    mae: list[float] = []
+    for row in rows:
+        root, absolute = row["rmse"], row["mae"]
+        if root is not None and absolute is not None:
+            rmse.append(root)
+            mae.append(absolute)
+    if not rmse:
+        return {"groups": 0.0, "rmse": None, "mae": None}
+    count = len(rmse)
+    return {"groups": float(count), "rmse": sum(rmse) / count, "mae": sum(mae) / count}
+
+
+def bootstrap_difference(
+    first: Predictor,
+    second: Predictor,
+    window: Sequence[Rating],
+    draws: int = 1000,
+    seed: int = 0,
+) -> dict[str, float]:
+    """RMSE of first minus RMSE of second on a window, with a 95% user-clustered interval.
+
+    A user's ratings are not independent, so users, not ratings, are drawn with replacement, and
+    both RMSEs of a draw are computed on the same drawn users: a paired bootstrap. A negative
+    difference means the first model's error is lower. The draws are seeded, so a run repeats.
+    """
+    if not window:
+        raise ValueError("a window holds no rating to score")
+    if draws < 1:
+        raise ValueError("a bootstrap makes at least one draw")
+    sums: dict[int, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for r in window:
+        row = sums[r.user_id]
+        row[0] += (first(r) - r.rating) ** 2
+        row[1] += (second(r) - r.rating) ** 2
+        row[2] += 1.0
+    # One row per user: each model's summed squared error, then the user's rating count.
+    table = np.array(list(sums.values()))
+    picks = np.random.default_rng(seed).integers(0, len(table), size=(draws, len(table)))
+    totals = table[picks].sum(axis=1)
+    spread = np.sqrt(totals[:, 0] / totals[:, 2]) - np.sqrt(totals[:, 1] / totals[:, 2])
+    whole = table.sum(axis=0)
+    low, high = np.quantile(spread, [0.025, 0.975])
+    return {
+        "difference": float(np.sqrt(whole[0] / whole[2]) - np.sqrt(whole[1] / whole[2])),
+        "low": float(low),
+        "high": float(high),
+        "users": float(len(table)),
+        "draws": float(draws),
+    }
