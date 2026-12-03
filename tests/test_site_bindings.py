@@ -124,6 +124,18 @@ def test_the_group_card_names_the_next_meeting() -> None:
     assert "First TF Meeting:" not in app, "the card still names the first meeting"
 
 
+PLACEHOLDERS = {"", "TBA", "TBD"}
+
+
+def test_the_next_meeting_is_scheduled_not_a_placeholder() -> None:
+    """A.378: the card's next meeting states its time, never a placeholder for one."""
+    group = _load("project.json").get("group")
+    assert isinstance(group, dict), group
+    meeting = group.get("next_meeting")
+    assert isinstance(meeting, dict), group
+    assert str(meeting.get("when", "")).strip().upper() not in PLACEHOLDERS, meeting
+
+
 def test_the_delivered_milestones_are_done_and_the_next_is_current() -> None:
     """A.343: Milestones 1 and 2 are delivered and 3 is current; no status says otherwise."""
     data = _load("project.json")
