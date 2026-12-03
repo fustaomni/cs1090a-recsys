@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import data from "./data/project.json";
 import results from "./data/results.json";
 import Mechanisms from "./mechanisms/Mechanisms.jsx";
-import { bind } from "./bind.js";
+import { bind, formatted } from "./bind.js";
+import { fixed } from "./mechanisms/lib/format.js";
 import EvidenceChain from "./EvidenceChain.jsx";
 import Architecture from "./Architecture.jsx";
 import ExampleRecord from "./ExampleRecord.jsx";
@@ -251,7 +252,7 @@ const METRICS = [
 ];
 
 function estimate(metric) {
-  return `${metric.value.toFixed(3)} [${metric.low.toFixed(3)}, ${metric.high.toFixed(3)}]`;
+  return `${fixed(metric.value)} [${fixed(metric.low)}, ${fixed(metric.high)}]`;
 }
 
 function Results() {
@@ -342,7 +343,7 @@ function Results() {
                   <li key={entry.label}>
                     <strong>
                       {typeof entry.value === "number"
-                        ? new Intl.NumberFormat("en-US").format(entry.value)
+                        ? formatted(entry.value)
                         : entry.value}
                     </strong>{" "}
                     {entry.label}{" "}

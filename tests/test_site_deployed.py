@@ -21,7 +21,7 @@ PROJECT = ROOT / "site" / "src" / "data" / "project.json"
 IDENTITY = ROOT / "contracts" / "site-railway.toml"
 
 
-def test_the_recorded_deployment_names_its_commit_and_carries_fourteen_models_and_twelve_techniques(
+def test_the_recorded_deployment_matches_the_commit_it_built_and_the_declared_identity(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.chdir(ROOT)

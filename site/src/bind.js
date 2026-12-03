@@ -4,8 +4,14 @@ import data from "./data/project.json";
 import movielens from "./data/movielens.json";
 import results from "./data/results.json";
 
-const NUMBER = new Intl.NumberFormat("en-US");
+// The site's one number format: a value that rounds to zero prints without a sign, never as
+// "-0" (A.382).
+const NUMBER = new Intl.NumberFormat("en-US", { signDisplay: "negative" });
 const MONTH = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+
+export function formatted(value) {
+  return NUMBER.format(value);
+}
 
 // A.350: one value the notebook recorded for Milestone 2, read from Results by its pointer.
 function recorded(pointer, sections) {
