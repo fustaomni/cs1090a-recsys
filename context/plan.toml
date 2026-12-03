@@ -4436,3 +4436,13 @@ done_when = [
   { kind = "proof", test = "tests/test_site_record.py::test_every_recorded_section_shows_its_pointers_file" },
   { kind = "proof", test = "tests/test_site_record.py::test_the_m3_section_is_one_milestone_3_run" },
 ]
+[[steps]]
+id = "A.378"
+title = "The Overview's Milestone 3 TF Meeting names its scheduled time, Saturday Dec 5, 2026, 6pm to 6:30pm Eastern Time, in place of TBD, and the site is redeployed from the merged commit with its deployment recorded"
+thread = "A"
+depends_on = ["A.377"]
+because = { "A.377" = "the Milestone 3 results recorded onto the site, which go live in the same deploy" }
+branch = "feature/meeting"
+done_when = [
+  { kind = "proof", test = "tests/test_site_bindings.py::test_the_group_card_names_the_next_meeting" },
+]
