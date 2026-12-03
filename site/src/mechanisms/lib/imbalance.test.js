@@ -5,7 +5,7 @@ import { mulberry32, normal } from "./random.js";
 
 // Technique 3's fitted model: 6000 ratings drawn from a class mix (seed 11), one noisy
 // signal (seed 12), a line fitted with or without 1 / n_k weights.
-const REAL = shares(data.splits["0.8/0.9"].training.counts);
+const REAL = shares(data.splits[data.projectSplit].training.counts);
 const UNIFORM = [0.2, 0.2, 0.2, 0.2, 0.2];
 
 function sample(mix, n, seed) {

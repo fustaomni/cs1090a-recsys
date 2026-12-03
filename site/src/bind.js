@@ -34,6 +34,7 @@ export function sources(project = data, summary = movielens, recordedResults = r
   const { structure } = summary;
   return {
     ...cutQuantiles(recordedResults.milestones),
+    sensitivitySplits: Object.keys(summary.splits).slice(1).join(" and "),
     ratings: structure.ratings,
     users: structure.users,
     moviesRated: structure.moviesRated,

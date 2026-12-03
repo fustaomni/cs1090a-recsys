@@ -17,7 +17,7 @@ import { curve, oneStandardError, rollingFolds } from "../lib/tuning.js";
 const FEATURES = ["user", "movie"];
 const TRAIN = 240;
 const MAX_SPLITS = 40;
-const SPLITS = Array.from({ length: MAX_SPLITS + 1 }, (_, s) => s);
+const SPLIT_COUNTS = Array.from({ length: MAX_SPLITS + 1 }, (_, s) => s);
 const RANGE = [-3, 3];
 const fewer = (a, b) => a.lambda < b.lambda;
 
@@ -37,11 +37,14 @@ export default function T6() {
       const predict = view(tree, { steps: s }).predict;
       return rmse(set.map(predict), set.map((r) => r.rating));
     };
-    return { train: SPLITS.map((s) => at(train, s)), valid: SPLITS.map((s) => at(valid, s)) };
+    return {
+      train: SPLIT_COUNTS.map((s) => at(train, s)),
+      valid: SPLIT_COUNTS.map((s) => at(valid, s)),
+    };
   }, [tree, train, valid]);
   const points = useMemo(
     () =>
-      curve(SPLITS, rollingFolds(TRAIN, 5), (fold, s) => {
+      curve(SPLIT_COUNTS, rollingFolds(TRAIN, 5), (fold, s) => {
         const foldTree = grow(
           fold.train.map((i) => train[i]),
           FEATURES,
@@ -134,7 +137,7 @@ export default function T6() {
         type: "scatter",
         mode: "lines",
         name: "Training RMSE",
-        x: SPLITS,
+        x: SPLIT_COUNTS,
         y: curves.train,
         line: { color: colors.muted },
       },
@@ -142,7 +145,7 @@ export default function T6() {
         type: "scatter",
         mode: "lines+markers",
         name: "Fold RMSE ± 1 SE",
-        x: SPLITS,
+        x: SPLIT_COUNTS,
         y: points.map((p) => p.error),
         error_y: { type: "data", array: points.map((p) => p.se), color: colors.line },
         line: { color: colors.ink },

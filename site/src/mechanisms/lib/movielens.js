@@ -5,11 +5,9 @@
 
 const DAY = 86400;
 const LEVELS = [1, 2, 3, 4, 5];
-export const QUANTILES = [0.8, 0.85, 0.9, 0.95];
-export const SPLITS = [
-  [0.8, 0.9],
-  [0.85, 0.95],
-];
+// The splits are the evaluation protocol's, handed in by site:movielens (A.376): the project's
+// first, then its sensitivity splits. A split's key is "validation/test".
+export const splitKey = ([validation, test]) => `${validation}/${test}`;
 const AGES = {
   1: "under 18",
   18: "18–24",
@@ -34,10 +32,11 @@ function counted(values) {
   return map;
 }
 
-// The first index at or after the q quantile, moved past any rating sharing its timestamp.
+// Milestone 2's time_cutoff (A.376): the timestamp at floor(q * n), and the index of its first
+// rating, so training holds every rating strictly before it and no moment is split across windows.
 export function cutIndex(times, q) {
-  let index = Math.min(times.length, Math.ceil(q * times.length));
-  while (index > 0 && index < times.length && times[index] === times[index - 1]) index += 1;
+  let index = Math.min(times.length - 1, Math.floor(q * times.length));
+  while (index > 0 && times[index - 1] === times[index]) index -= 1;
   return index;
 }
 
@@ -72,7 +71,7 @@ function windowSummary(rows) {
   };
 }
 
-export function summarise({ ratings, movies, users, nonUtf8MovieLines }) {
+export function summarise({ ratings, movies, users, nonUtf8MovieLines, splits: declared }) {
   const rows = lines(ratings)
     .map(([user, movie, rating, time]) => ({
       user: Number(user),
@@ -123,7 +122,7 @@ export function summarise({ ratings, movies, users, nonUtf8MovieLines }) {
   };
 
   const quantiles = Object.fromEntries(
-    QUANTILES.map((q) => {
+    [...new Set(declared.flat())].sort((a, b) => a - b).map((q) => {
       const index = cutIndex(times, q);
       const day = Math.floor((times[index] - first) / DAY);
       return [q, { index, day, date: isoDay(times[index]) }];
@@ -131,7 +130,7 @@ export function summarise({ ratings, movies, users, nonUtf8MovieLines }) {
   );
 
   const splits = Object.fromEntries(
-    SPLITS.map(([qVal, qTest]) => {
+    declared.map(([qVal, qTest]) => {
       const a = quantiles[qVal].index;
       const b = quantiles[qTest].index;
       const train = rows.slice(0, a);
@@ -152,7 +151,7 @@ export function summarise({ ratings, movies, users, nonUtf8MovieLines }) {
       );
       const people = [...trainUsers.keys()].map((id) => userById.get(id));
       return [
-        `${qVal}/${qTest}`,
+        splitKey([qVal, qTest]),
         {
           windows: {
             train: windowSummary(train),
@@ -191,6 +190,7 @@ export function summarise({ ratings, movies, users, nonUtf8MovieLines }) {
 
   return {
     contract: "movielens-summary/v1",
+    projectSplit: splitKey(declared[0]),
     structure,
     // A rating-value statistic over all rows, kept only to show what fitting on them leaks.
     allRowsMean: rows.reduce((s, r) => s + r.rating, 0) / rows.length,

@@ -5,7 +5,6 @@ import Provenance from "../Provenance.jsx";
 import { fixed } from "../lib/format.js";
 import { riskRegister } from "../lib/register.js";
 
-const SPLITS = { "0.8/0.9": [0.8, 0.9], "0.85/0.95": [0.85, 0.95] };
 const STARS = ["1★", "2★", "3★", "4★", "5★"];
 const AGE_ORDER = ["under 18", "18–24", "25–34", "35–44", "45–49", "50–55", "56+"];
 const integer = (n) => n.toLocaleString("en-US");
@@ -34,9 +33,9 @@ function Bars({ rows }) {
 }
 
 export default function T1() {
-  const [key, setKey] = useState("0.8/0.9");
+  const [key, setKey] = useState(data.projectSplit);
   const [split, setSplit] = useState(false);
-  const chosen = SPLITS[key];
+  const chosen = key.split("/").map(Number);
   const summary = data.splits[key];
   const training = summary.training;
   const s = data.structure;
@@ -182,7 +181,7 @@ export default function T1() {
         <label className="control">
           <span>Cutoffs T_val / T_test (quantiles of time)</span>
           <select value={key} onChange={(event) => setKey(event.target.value)}>
-            {Object.keys(SPLITS).map((k) => (
+            {Object.keys(data.splits).map((k) => (
               <option key={k} value={k}>
                 {k}
               </option>
@@ -304,7 +303,7 @@ export default function T1() {
       </p>
       <Provenance
         data="MovieLens 1M aggregates in movielens.json, computed by site/scripts/movielens-summary.mjs from the files data:fetch verified against the MD5 GroupLens publishes (ratings.dat SHA-256 506d64ca)"
-        split="Cutoffs at quantiles of time: 0.8 or 0.85 for validation, 0.9 or 0.95 for test"
+        split={`Cutoffs at quantiles of time: the project's ${data.projectSplit}, and for sensitivity ${Object.keys(data.splits).slice(1).join(" and ")}`}
         method="Counts and summaries only; rating values come from the training window"
       />
     </article>

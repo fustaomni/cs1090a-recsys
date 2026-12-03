@@ -8,7 +8,7 @@ import { fixed } from "../lib/format.js";
 import { timedRatings } from "../lib/ratings.js";
 import { byTime, cutAt } from "../lib/timecv.js";
 
-const SPLIT = data.splits["0.8/0.9"];
+const SPLIT = data.splits[data.projectSplit];
 const MU = { train: SPLIT.training.mean, all: data.allRowsMean };
 
 export default function T2() {

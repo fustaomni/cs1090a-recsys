@@ -555,7 +555,8 @@ run = "uv run --no-sync python scripts/model_run.py"
 [tasks."site:movielens"]
 description = "Regenerate site/src/data/movielens.json from a verified MovieLens 1M folder, with digests"
 usage = 'arg "<folder>" help="The ml-1m folder that data:fetch verified and unpacked"'
-run = 'cd site && mise exec node@24 -- node scripts/movielens-summary.mjs "${usage_folder?}"'
+# THE SPLITS ARE THE EVALUATION PROTOCOL'S (A.376): printed as JSON and handed to the summary.
+run = 'splits="$(uv run --no-sync python scripts/evaluation_protocol.py)" && cd site && mise exec node@24 -- node scripts/movielens-summary.mjs "${usage_folder?}" "$splits"'
 
 [tasks."site:record"]
 description = "Turn one measured result into a source-apply spec that updates the site's results"
