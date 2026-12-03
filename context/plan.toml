@@ -4402,3 +4402,14 @@ done_when = [
   { kind = "proof", test = "tests/test_ms2_split.py::test_no_script_or_milestone_3_cell_states_a_split_fraction" },
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_test_window_is_milestone_2s" },
 ]
+[[steps]]
+id = "A.375"
+title = "A number in the Milestone 3 prose is never typed: each markdown cell names its value as a placeholder, a JSON pointer into the run's results with a format, ms3:execute fills every placeholder from that run's results.json and refuses one that names no field, and a gate refuses a result number written by hand"
+thread = "A"
+depends_on = ["A.373", "A.374"]
+because = { "A.373" = "the Milestone 3 notebook, whose interpretation cells stated its numbers by hand", "A.374" = "the protocol's windows moved the validation counts by one rating, which made every typed count stale" }
+branch = "feature/eval-split"
+done_when = [
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_a_placeholder_is_filled_from_the_results_and_a_wrong_one_is_named" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_prose_states_no_result_number_by_hand" },
+]
