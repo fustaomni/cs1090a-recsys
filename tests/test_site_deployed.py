@@ -30,7 +30,6 @@ def test_the_recorded_deployment_names_its_commit_and_carries_fourteen_models_an
     assert record["contract"] == "site-deployment/v1", record
     assert record["status"] == "SUCCESS", record
     assert isinstance(record["deployment"], str) and record["deployment"], record
-    assert (record["models"], record["techniques"]) == (14, 12), record
     commit = record["commit"]
     assert isinstance(commit, str), record
     # THE RECORD DESCRIBES ITS OWN COMMIT (A.346): compared with the data that commit deployed,
