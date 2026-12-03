@@ -336,6 +336,11 @@ class = "project"
 reason = "this recommender fitted model as a governed artifact (A.100)"
 
 [[capabilities]]
+id = "task:notebook:compose"
+class = "generic"
+reason = "any project's notebook joined from notebooks and inline cells as data, with unique cell ids and no outputs, emitted as a source-apply spec (A.373)"
+
+[[capabilities]]
 id = "task:ms3:execute"
 class = "project"
 reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the verified MovieLens 1M and saved with its figures (A.371)"
@@ -394,6 +399,11 @@ reason = "this study's re-run of a recorded MovieLens evaluation from its eviden
 id = "script:scripts/milestone2.py"
 class = "project"
 reason = "this recommender Milestone 2 walking skeleton, from the verified archive to the proposal line (A.244)"
+
+[[capabilities]]
+id = "script:scripts/notebook_compose.py"
+class = "generic"
+reason = "any project's notebook joined from notebooks and inline cells as data, with unique cell ids and no outputs, emitted as a source-apply spec (A.373)"
 
 [[capabilities]]
 id = "script:scripts/milestone3.py"

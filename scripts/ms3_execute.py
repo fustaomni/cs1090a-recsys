@@ -36,6 +36,10 @@ def execute(notebook: Path, data: Path, out: Path) -> Path:
         **os.environ,
         "MS3_DATA": str(data.resolve()),
         "MS3_RESULTS": str((out / "results.json").resolve()),
+        # THE EDA OPENS WITH THE MILESTONE 2 NOTEBOOK (A.373): it reads the same verified data
+        # and writes its own results file beside this one, so neither overwrites the other's.
+        "MS2_DATA": str(data.resolve()),
+        "MS2_RESULTS": str((out / "ms2-results.json").resolve()),
     }
     source = nbformat.read(notebook, as_version=4)
     where = {"metadata": {"path": str(notebook.parent)}}

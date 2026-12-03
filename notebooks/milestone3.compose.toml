@@ -1,0 +1,731 @@
+# notebooks/milestone3.compose.toml
+# The Milestone 3 notebook as data (A.373), in the rubric's order: the title and contents, the
+# project question, then EDA, which opens with the Milestone 2 notebook, then the baseline,
+# results and pipeline. notebook:compose turns it into the source-apply spec that writes it.
+output = "notebooks/milestone3.ipynb"
+
+[[parts]]
+prefix = "head"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+# CS1090A Introduction to Data Science
+## Milestone 3: EDA, Initial Modeling, and Pipeline Development
+### MovieLens 1M: predicting a later star rating from earlier ratings
+
+**Harvard University**<br/>
+**Fall 2026**<br/>
+**Instructors**: Pavlos Protopapas, Kevin Rader, and Chris Gumb<br/>
+**TF mentor**: Sukanya Krishna<br/>
+**Canvas project group 34**: Thanh Phong Le, Myra Puruganan and Sandra Palomo
+
+<hr style="height:2.4pt">
+
+## Table of contents
+
+1. [Project question](#project-question)
+2. [EDA](#eda)
+   1. [The cleaned data (Milestone 2)](#the-cleaned-data)
+   2. [The training, validation and test windows](#windows)
+   3. [Rating distribution](#rating-distribution)
+   4. [Ratings per user and per movie](#ratings-per-user-and-per-movie)
+   5. [Ratings over time](#ratings-over-time)
+   6. [Movie means against their rating counts](#movie-means-against-their-rating-counts)
+   7. [User means](#user-means)
+   8. [Genres](#genres)
+   9. [Demographic groups](#demographic-groups)
+   10. [Cold start in the validation window](#cold-start-in-the-validation-window)
+   11. [Risk register](#risk-register)
+3. [Baseline model](#baseline-model)
+4. [Results](#results)
+5. [The modeling pipeline](#the-modeling-pipeline)
+
+Every computation is a pure, tested function in `scripts/wrangling.py` or
+`scripts/milestone3.py`; the notebook only calls them and reads the verified MovieLens 1M files
+without changing them. Its one random step, the bootstrap, is seeded, so every run reproduces
+the same numbers.
+'''
+
+[[parts]]
+prefix = "question"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="project-question"></a>
+# Project question
+
+**Question.** Using only the ratings submitted before 2000-12-02 (UTC), the 80th percentile of
+rating times, can a model predict the star rating of each later rating with a lower
+root-mean-square error (RMSE) than a regularised user-and-movie bias baseline, overall, for
+users who are new after that date, and for each star? Each difference is reported with a 95%
+interval from a bootstrap that resamples users.
+
+**What changed since Milestone 2, and why.** Milestone 2 asked whether a model beats the mean of
+the training ratings. The EDA below shows that users and movies differ systematically in their
+average rating and that many movies have few ratings, so the reference is now the regularised
+bias model, which captures both effects; the training mean is still scored, so Milestone 2's
+question is answered as well. The split is unchanged: the 200,045 ratings from 2000-12-02 on are
+the test window and are not read before Milestone 4. As Milestone 2 planned, every setting is
+tuned inside the training window, on its last eighth in time. Because 1-star ratings are only
+5.6% of all ratings, the error is also reported for each star and averaged over the five stars.
+
+**What moved in the plan.** The leakage-safe history features (Phase 3) and the linear and
+regularised models (Phases 5 and 6) are built in Milestone 4 and compared with this baseline on
+the same validation window; this milestone fixes the baseline, the windows and the metrics.
+'''
+
+[[parts]]
+prefix = "eda"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="eda"></a>
+# EDA
+
+<a id="the-cleaned-data"></a>
+## The cleaned data (Milestone 2)
+
+The cells below are the Milestone 2 notebook, run unchanged apart from its title and its first
+statement of the question. They read the verified MovieLens 1M files, check them against the
+quality contract, record each cleaning decision and make the 80th-percentile time split that the
+rest of this notebook keeps. Its findings are this milestone's starting point: no row needed
+removing, the 1-star class is the rarest, and nearly half of the test ratings come from users
+with no earlier rating.
+'''
+
+[[parts]]
+prefix = "ms2"
+notebook = "notebooks/milestone2.ipynb"
+drop_containing = ["Milestone 2: Data Wrangling and Project Redefinition", "# Project question"]
+demote_headings = 2
+
+[[parts]]
+prefix = "ms3"
+
+[[parts.cells]]
+kind = "code"
+source = '''
+import milestone3
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+RESULTS = Path(os.environ["MS3_RESULTS"])
+FIGURES = RESULTS.parent / "figures"
+FIGURES.mkdir(parents=True, exist_ok=True)
+plt.rcParams.update({"font.size": 13, "axes.titlesize": 15, "axes.labelsize": 13})
+results: dict[str, object] = {}
+figures: list[dict[str, str]] = []
+
+
+def save(fig, name: str, title: str, xlabel: str, ylabel: str) -> None:
+    # Save a figure and record its title and axis labels in the results file.
+    fig.tight_layout()
+    fig.savefig(FIGURES / f"{name}.png", dpi=150)
+    figures.append({"name": name, "title": title, "x": xlabel, "y": ylabel})
+    plt.show()
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="windows"></a>
+## The training, validation and test windows
+
+Milestone 2's split is kept as it was: every rating from its cut on is the test window, and
+nothing in this notebook reads it. The ratings before the cut are divided once more in time:
+their last eighth is the validation window, on which every setting is chosen and every result
+below is measured, and the earlier seven eighths are the training window the models are fitted
+on. Every plot below uses ratings before the test cut only; the distributions use the training
+window.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+# Milestone 2's cut (`cutoff`) and split (`split`) are reused; the test window stays unread.
+validation_cut = wrangling.time_cutoff(split.train, 0.875)
+inner = wrangling.split_at(split.train, validation_cut)
+train, validation = inner.train, inner.test
+results["windows"] = {
+    "train": len(train),
+    "validation": len(validation),
+    "test": len(split.test),
+}
+results["cuts"] = {"validation": validation_cut, "test": cutoff}
+for name, window in (("training", train), ("validation", validation)):
+    stamps = sorted(r.timestamp for r in window)
+    print(f"{name}: {len(window):,} ratings, "
+          f"{wrangling.utc_date(stamps[0])} to {wrangling.utc_date(stamps[-1])}")
+print(f"test: {len(split.test):,} ratings from {wrangling.utc_date(cutoff)} on, not read here")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="rating-distribution"></a>
+## Rating distribution
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+balance = wrangling.rating_balance(train)
+total = sum(balance.values())
+shares = {star: count / total for star, count in balance.items()}
+mean_rating = sum(star * count for star, count in balance.items()) / total
+results["rating_shares"] = shares
+results["train_mean"] = mean_rating
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.bar([str(s) for s in shares], [100 * v for v in shares.values()], color="#4C72B0")
+ax.set(title="Share of training ratings by star", xlabel="Star rating",
+       ylabel="Share of ratings (%)")
+save(fig, "rating_distribution", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+print(f"Mean training rating {mean_rating:.3f}; "
+      + ", ".join(f"{s} stars {100 * v:.1f}%" for s, v in shares.items()))
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** The printed shares give how often each star is used and where the mean sits
+on the 1 to 5 scale; a constant prediction at the mean is the reference every model must beat.
+
+**How it affects the plan.** The rating is treated as a number on the 1 to 5 scale and scored by
+RMSE, the project's primary metric, with MAE beside it, and every prediction is clipped to the
+scale. Because the low stars are rare, a model could look good overall while failing them, so
+the error is also reported for each star and averaged over the five stars (macro RMSE and MAE).
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="ratings-per-user-and-per-movie"></a>
+## Ratings per user and per movie
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+per_user = milestone3.per_item_counts(train, "user")
+per_movie = milestone3.per_item_counts(train, "movie")
+results["per_user"] = {"users": len(per_user), "median": per_user[len(per_user) // 2],
+                       "max": per_user[0], "min": per_user[-1]}
+results["per_movie"] = {"movies": len(per_movie), "median": per_movie[len(per_movie) // 2],
+                        "max": per_movie[0], "min": per_movie[-1],
+                        "under_20": sum(c < 20 for c in per_movie)}
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.loglog(range(1, len(per_user) + 1), per_user, label="users")
+ax.loglog(range(1, len(per_movie) + 1), per_movie, label="movies")
+ax.set(title="Ratings per user and per movie, by rank", xlabel="Rank (log scale)",
+       ylabel="Training ratings (log scale)")
+ax.legend()
+save(fig, "ratings_per_item", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+print(f"Users: {len(per_user):,}, median {results['per_user']['median']} ratings, "
+      f"most {per_user[0]:,}; movies: {len(per_movie):,}, median "
+      f"{results['per_movie']['median']} ratings, {results['per_movie']['under_20']:,} "
+      f"with fewer than 20")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** Both counts are long-tailed: a small number of users and movies hold a large
+share of the ratings, while many movies have only a handful.
+
+**How it affects the plan.** An offset estimated from a few ratings is noisy, so the baseline
+shrinks each user and movie offset toward zero with a ridge penalty, tuned on validation, rather
+than using raw per-user or per-movie means. The error is also reported by how many training
+ratings a user has, to see whether the light users are where the model fails.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="ratings-over-time"></a>
+## Ratings over time
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+monthly = milestone3.ratings_per_month(split.train)
+months = list(monthly)
+starts = wrangling.utc_date(validation_cut)[:7]
+results["months"] = {"first": months[0], "last": months[-1], "validation_starts": starts}
+fig, ax = plt.subplots(figsize=(9, 4.5))
+ax.bar(range(len(months)), list(monthly.values()), color="#4C72B0")
+ax.axvline(months.index(starts), color="#C44E52", linestyle="--", label="validation starts")
+ax.set_xticks(range(len(months)), months, rotation=45, ha="right")
+ax.set(title="Ratings per month before the test cut", xlabel="Month (UTC)", ylabel="Ratings")
+ax.legend()
+save(fig, "ratings_per_month", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+busiest = max(monthly, key=monthly.get)
+print(f"Ratings before the test cut run from {months[0]} to {months[-1]}; the busiest month "
+      f"is {busiest} with {monthly[busiest]:,}; validation starts in {starts}")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** Every rating before the test cut falls between April and early December
+2000. The validation window is the last eighth of them: 100,021 ratings submitted from
+2000-11-22 up to the cut on 2000-12-02, about ten days. The training window is the 700,143
+ratings before it. The 200,045 test ratings after the cut stretch to February 2003 (Milestone 2)
+at a far lower rate per month.
+
+**How it affects the plan.** Validation is the slice of time closest to the test window, which
+is what a global time split asks of it, but it covers ten days while the test window covers two
+years, so a setting chosen on it may not transfer. The final models are therefore compared per
+history bucket and per star, not only overall, and the test window is read once.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="movie-means-against-their-rating-counts"></a>
+## Movie means against their rating counts
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+pairs = milestone3.movie_count_and_mean(train)
+spread = milestone3.mean_spread_by_count(pairs, [1, 5, 20, 100, 500])
+results["movie_mean_spread"] = spread
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.scatter([c for c, _ in pairs], [m for _, m in pairs], s=6, alpha=0.4, color="#4C72B0")
+ax.set_xscale("log")
+ax.set(title="Each movie's mean rating against its rating count",
+       xlabel="Training ratings of the movie (log scale)", ylabel="Mean rating")
+save(fig, "movie_mean_vs_count", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+for row in spread:
+    low = f"{row['from']:.0f}"
+    span = f"{low} or more" if row["to"] is None else f"{low} to {row['to']:.0f}"
+    print(f"movies with {span} ratings: {row['movies']:.0f} movies, "
+          f"standard deviation of their means {row['sd_of_means']:.2f}")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** The spread of movie means shrinks as their rating counts grow: the standard
+deviation of the means is 1.12 stars for the 336 movies with 1 to 4 training ratings, 0.70 for
+5 to 19, 0.63 for 20 to 99, 0.56 for 100 to 499 and 0.38 for the 388 movies with 500 or more.
+831 of the 3,633 movies in the training window have fewer than 20 ratings; the median movie has
+86. Much of a sparse movie's distance from the average is noise.
+
+**How it affects the plan.** This is the case for shrinking each movie's offset toward zero, so
+the baseline has a movie penalty, λ_movie, tuned on validation beside the user penalty, and it is
+also fitted with both penalties at zero, so the results show what the shrinkage contributes.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="user-means"></a>
+## User means
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+means = milestone3.user_means(train)
+centre = sum(means) / len(means)
+sd = (sum((m - centre) ** 2 for m in means) / len(means)) ** 0.5
+results["user_means"] = {"users": len(means), "mean": centre, "sd": sd}
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.hist(means, bins=40, color="#4C72B0")
+ax.set(title="Distribution of each user's mean training rating", xlabel="User's mean rating",
+       ylabel="Users")
+save(fig, "user_means", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+print(f"User means: average {centre:.2f}, standard deviation {sd:.2f}")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** Users rate on different personal scales: some give mostly high stars and some
+mostly low ones.
+
+**How it affects the plan.** A user offset is the first feature after the global mean, so the
+baseline includes one per user. A user absent from training gets no offset, which is why the
+new-user bucket is reported on its own.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="genres"></a>
+## Genres
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+genres = milestone3.genre_stats(train, movies)
+results["genres"] = genres
+names = list(genres)
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.barh(names[::-1], [genres[g]["mean"] for g in names[::-1]], color="#4C72B0")
+ax.set_xlim(1, 5)
+ax.set(title="Mean training rating by genre (most-rated genre at the top)",
+       xlabel="Mean rating", ylabel="Genre")
+save(fig, "genre_means", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+high = max(names, key=lambda g: genres[g]["mean"])
+low = min(names, key=lambda g: genres[g]["mean"])
+print(f"{len(names)} genres; most rated {names[0]} ({genres[names[0]]['ratings']:,.0f}); "
+      f"highest mean {high} ({genres[high]['mean']:.2f}), "
+      f"lowest {low} ({genres[low]['mean']:.2f})")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** Genres differ in how often they are rated and in their mean rating, as the
+printed extremes show.
+
+**How it affects the plan.** For a movie with training ratings, its own offset already absorbs
+its genre. Genre matters for a movie the training window never saw, so the genre indicators are
+planned as features of the later models for the new-movie bucket, not of the baseline.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="demographic-groups"></a>
+## Demographic groups
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+by_gender = milestone3.group_means(train, users, "gender")
+by_age = milestone3.group_means(train, users, "age")
+results["by_gender"] = by_gender
+results["by_age"] = by_age
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
+axes[0].bar(list(by_gender), [v["mean"] for v in by_gender.values()], color="#4C72B0")
+axes[0].set(title="Mean rating by gender", xlabel="Gender", ylabel="Mean rating", ylim=(3, 4))
+ages = sorted(by_age, key=int)
+axes[1].bar(ages, [by_age[a]["mean"] for a in ages], color="#55A868")
+axes[1].set(title="Mean rating by age code", xlabel="Age code (MovieLens bucket)",
+            ylabel="Mean rating", ylim=(3, 4))
+save(fig, "demographic_means", "Mean rating by gender and by age code", "Group", "Mean rating")
+for name, groups in (("gender", by_gender), ("age code", by_age)):
+    print(f"by {name}: " + ", ".join(f"{k} {v['mean']:.2f} ({v['ratings']:,.0f})"
+                                     for k, v in groups.items()))
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** The differences between demographic groups are small next to the spread
+between individual users.
+
+**How it affects the plan.** Demographics add little for a user with a rating history, whose own
+offset is better, so the baseline leaves them out. They are kept as features for the new-user
+bucket in the later models, where a user has nothing else to go on.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="cold-start-in-the-validation-window"></a>
+## Cold start in the validation window
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+seen_users = {r.user_id for r in train}
+seen_movies = {r.movie_id for r in train}
+bucket_counts = {name: 0 for name in milestone3.BUCKETS}
+for r in validation:
+    bucket_counts[milestone3.bucket(r, seen_users, seen_movies)] += 1
+results["validation_buckets"] = bucket_counts
+rows = ["| Bucket | Validation ratings | Share |", "| --- | ---: | ---: |"]
+rows += [f"| {name} | {count:,} | {100 * count / len(validation):.1f}% |"
+         for name, count in bucket_counts.items()]
+display(Markdown("\n".join(rows)))
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What it shows.** 73,740 of the 100,021 validation ratings (73.7%) come from users with no
+training rating, 26,247 (26.2%) are warm, and new movies are almost absent (15 new-movie and 19
+both-new ratings). Of the 945 users who rate in the validation window, 530 have no training
+rating. Milestone 2 found the same pattern in the test window, where 47.7% of ratings come from
+new users.
+
+**How it affects the plan.** This is the finding that most changes our plan. The overall error
+is dominated by users the training window never saw, for whom a user offset cannot exist, so the
+next models are judged first on the new-user bucket and use what a new user does have: gender,
+age and occupation, and the movie's offset and genres. Every model is reported per bucket, so a
+gain on warm ratings is not hidden by the new-user majority.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="risk-register"></a>
+## Risk register
+
+Each risk the EDA and Milestone 2 found, the evidence for it, and what the pipeline does about it.
+
+| Risk | Evidence | What the pipeline does |
+| --- | --- | --- |
+| Cold start | Milestone 2: 47.7% of test ratings come from users with no training rating; the table above shows the same in validation | every result is reported per history bucket; demographic, genre and movie features for new users in Milestone 4 |
+| Leakage from the future | ratings are ordered in time, and a user's all-time mean would see later ratings | one global time split; every feature from earlier ratings only; the test window unread until Milestone 4 |
+| Class imbalance | 1-star is 5.6% of all ratings (Milestone 2) | RMSE and MAE for each star and averaged over the stars, beside the overall error |
+| Sparse movies | many movies have few training ratings (above) | each offset shrunk by a tuned ridge penalty |
+| Distribution shift | validation is a short window just before the cut; the test window spans over two years at a far lower rate | the test window is read once; per-bucket and per-star errors are compared, not only the overall error |
+| Tied timestamps | several ratings share one second | a feature uses only ratings strictly before its target |
+| Correlated ratings | one user contributes many ratings | intervals from a bootstrap that resamples users, not ratings |
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="baseline-model"></a>
+# Baseline model
+
+**The model.** Ridge regression on one-hot user and movie indicators: a rating is predicted as
+the training mean plus a user offset plus a movie offset, each offset shrunk toward zero by its
+own penalty, λ_user and λ_movie, and the prediction is clipped to 1 to 5. It is the regularised
+bias model of the recommender literature, written as the regularised linear regression of the
+course. We chose it because it is simple, every parameter is interpretable (how much a user rates
+above average, how much a movie is liked above average), it is the reference the project question
+names, and the EDA showed both effects it models.
+
+**Data.** It is fitted on every rating of the training window, the first seven eighths of the
+ratings before the test cut, and tuned and scored on every rating of the validation window, the
+last eighth; all rows are used. The test window is not read.
+
+**Preprocessing.** None beyond the time split: the ratings are already clean (Milestone 2), the
+star rating is used as a number, and the identifiers are the indicator features.
+
+**Parameters.** The two penalties are tuned over a 5 × 5 grid by validation RMSE. The fit is
+exact: it alternates the closed-form ridge solution for the movie offsets given the user offsets
+and the reverse, which converges to the unique minimiser of the convex penalised loss.
+
+**Metrics.** RMSE, the primary metric, and MAE, overall, per history bucket and per star, with
+the RMSE and MAE averaged over the five stars (so the rare stars count as much as the common
+ones) and averaged over users. The mean model, the user-mean model, the movie-mean model and the
+unregularised bias model (both penalties zero) are scored on the same window, and the baseline's
+RMSE difference from the mean and movie-mean models gets a 95% interval from a paired bootstrap
+that resamples users.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+GRID = [(lu, lm) for lu in (0.0, 5.0, 10.0, 25.0, 50.0) for lm in (0.0, 5.0, 10.0, 25.0, 50.0)]
+baseline, tried = milestone3.tune_biases(train, validation, GRID)
+results["tuning"] = tried
+results["chosen"] = {"lam_user": baseline.lam_user, "lam_movie": baseline.lam_movie}
+table = ["| λ_user \\ λ_movie | " + " | ".join(f"{lm:g}" for lm in (0, 5, 10, 25, 50)) + " |",
+         "| --- |" + " ---: |" * 5]
+for lu in (0.0, 5.0, 10.0, 25.0, 50.0):
+    row = [t["rmse"] for t in tried if t["lam_user"] == lu]
+    table.append(f"| {lu:g} | " + " | ".join(f"{v:.4f}" for v in row) + " |")
+display(Markdown("Validation RMSE for each pair of penalties:\n\n" + "\n".join(table)))
+print(f"Chosen penalties: λ_user = {baseline.lam_user:g}, λ_movie = {baseline.lam_movie:g}")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="results"></a>
+# Results
+
+All five models are scored on the whole validation window: overall and averaged over stars and
+users, then per history bucket, then per star for the mean model and the baseline.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+models = {
+    "global mean": milestone3.global_mean(train),
+    "user mean": milestone3.user_mean(train),
+    "movie mean": milestone3.movie_mean(train),
+    "bias, no penalty": milestone3.fit_biases(train, 0.0, 0.0).predict,
+    "ridge bias baseline": baseline.predict,
+}
+scores = {name: milestone3.score(predict, validation, train) for name, predict in models.items()}
+results["scores"] = scores
+lines = ["| Model | RMSE | MAE | macro RMSE, stars | macro MAE, stars | macro RMSE, users |",
+         "| --- | ---: | ---: | ---: | ---: | ---: |"]
+for name, s in scores.items():
+    values = (s["overall"]["rmse"], s["overall"]["mae"], s["macro_star"]["rmse"],
+              s["macro_star"]["mae"], s["macro_user"]["rmse"])
+    lines.append(f"| {name} | " + " | ".join(f"{v:.4f}" for v in values) + " |")
+display(Markdown("\n".join(lines)))
+head = "| Model | " + " | ".join(f"RMSE {b}" for b in milestone3.BUCKETS) + " |"
+lines = [head, "| --- |" + " ---: |" * len(milestone3.BUCKETS)]
+for name, s in scores.items():
+    cells = ["n/a" if s["buckets"][b]["rmse"] is None else f"{s['buckets'][b]['rmse']:.4f}"
+             for b in milestone3.BUCKETS]
+    lines.append(f"| {name} | " + " | ".join(cells) + " |")
+display(Markdown("\n".join(lines)))
+stars = sorted(scores["ridge bias baseline"]["per_star"], key=int)
+lines = ["| Model | " + " | ".join(f"RMSE {s} star" for s in stars) + " |",
+         "| --- |" + " ---: |" * len(stars)]
+for name in ("global mean", "ridge bias baseline"):
+    per = scores[name]["per_star"]
+    lines.append(f"| {name} | " + " | ".join(f"{per[s]['rmse']:.4f}" for s in stars) + " |")
+display(Markdown("\n".join(lines)))
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+shown = [b for b in milestone3.BUCKETS if scores["global mean"]["buckets"][b]["rmse"] is not None]
+fig, ax = plt.subplots(figsize=(9, 4.5))
+width = 0.8 / len(scores)
+for i, (name, s) in enumerate(scores.items()):
+    ax.bar([j + i * width for j in range(len(shown))],
+           [s["buckets"][b]["rmse"] for b in shown], width, label=name)
+ax.set_xticks([j + 0.4 - width / 2 for j in range(len(shown))], shown)
+ax.set(title="Validation RMSE by history bucket and model", xlabel="History bucket",
+       ylabel="RMSE (stars)")
+ax.legend(fontsize=10)
+save(fig, "rmse_by_bucket", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+history = milestone3.error_by_history(baseline.predict, validation, train,
+                                      [0, 1, 20, 50, 100, 200, 500])
+results["rmse_by_history"] = history
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.bar([f"{row['from']:.0f}+" for row in history], [row["rmse"] for row in history],
+       color="#4C72B0")
+ax.set(title="Baseline validation RMSE by the user's training ratings",
+       xlabel="User's training ratings (group starts at)", ylabel="RMSE (stars)")
+save(fig, "rmse_by_history", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+best = scores["ridge bias baseline"]["overall"]
+mean_model = scores["global mean"]["overall"]
+gain = 100 * (1 - best["rmse"] / mean_model["rmse"])
+results["baseline_gain_over_mean_percent"] = gain
+for b in shown:
+    winner = min(scores, key=lambda name: scores[name]["buckets"][b]["rmse"])
+    print(f"lowest validation RMSE in the {b} bucket: {winner} "
+          f"({scores[winner]['buckets'][b]['rmse']:.4f})")
+print(f"Baseline validation RMSE {best['rmse']:.4f} and MAE {best['mae']:.4f}, "
+      f"{gain:.1f}% below the mean model's RMSE {mean_model['rmse']:.4f}")
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+new_user_ratings = tuple(r for r in validation if r.user_id not in seen_users)
+intervals = {}
+for label, window in (("all validation ratings", validation), ("new users", new_user_ratings)):
+    if not window:
+        continue
+    for other in ("global mean", "movie mean"):
+        intervals[f"{label}: baseline minus {other}"] = milestone3.bootstrap_difference(
+            baseline.predict, models[other], window
+        )
+results["intervals"] = intervals
+rows = ["| Comparison | RMSE difference | 95% interval, users resampled |",
+        "| --- | ---: | :---: |"]
+for name, d in intervals.items():
+    rows.append(f"| {name} | {d['difference']:+.4f} | [{d['low']:+.4f}, {d['high']:+.4f}] |")
+display(Markdown("\n".join(rows)))
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**Where the baseline does well.** Tuning chose λ_user = 25 and λ_movie = 0. Overall the baseline
+lowers the validation RMSE from 1.143 for the mean model to 0.979, 14.3% lower, and the MAE from
+0.947 to 0.776. The difference, -0.163 RMSE, has a 95% interval of [-0.179, -0.148] with the 945
+validation users resampled, so Milestone 2's question is answered on validation: the baseline
+beats the training mean, overall and for new users (-0.152, [-0.167, -0.137]). It also beats the
+movie mean overall, by less (-0.013, [-0.022, -0.006]). On warm ratings it is the best of the
+five models, 0.920 against 1.118 for the mean model and 0.938 for the unpenalised fit, so the
+user penalty helps there by damping the offsets of users with few ratings.
+
+**Where it does poorly.** On the new-user bucket, 73.7% of the window, it has no user offset and
+predicts the mean plus the movie's offset, so it is no better than the movie mean: 0.999 against
+0.997, a difference of +0.0015 whose interval, [-0.0001, +0.0031], includes zero. The both-new
+ratings fall back to the global mean (1.605, 19 ratings). Per star, it pulls predictions toward
+the middle of the scale: its RMSE is 0.54 on 4-star and 0.68 on 3-star ratings but 1.32 on
+2-star and 2.01 on 1-star ratings, so its RMSE averaged over the five stars, 1.135, is no better
+than the unpenalised fit's (1.135) and only a little better than the movie mean's (1.151): the
+penalty that lowers the overall error does not help the rare stars. By history, users with 1 to
+19 training ratings have the highest error (1.044, above the new users' 0.999), and the error
+does not fall steadily with history (0.864 for 20 to 49 ratings, 1.004 for 500 or more).
+
+**What changes next.** The next models add what the baseline lacks, each judged against it on
+the same validation window per bucket, per star and averaged over the stars: features a new user
+has (gender, age, occupation, the movie's offset and genres) for the new-user bucket, a
+shrinkage that grows weaker as a user's history grows for the users with few ratings, and
+models of user–movie interactions (kNN, matrix factorisation, the gated mixture of experts) for
+the warm bucket. A model that lowers the overall RMSE but raises the 1- and 2-star errors is
+reported as such.
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="the-modeling-pipeline"></a>
+# The modeling pipeline
+
+```
+verified ml-1m files ──► read and judge (Milestone 2) ──► one global time split at 2000-12-02
+                                                              │                     │
+                     ratings before the cut ◄─────────────────┘                     │
+                        │                                                           │
+          first 7/8: training window      last 1/8: validation window               │
+                        │                         │                                 │
+   features from earlier ratings only ──► fit ──► predict ──► RMSE, MAE: overall,    │
+                        ▲                         │           per bucket, per star  │
+                        └────── tune on validation ◄┘                               │
+                                                                                    ▼
+          refit on all ratings before the cut ──────────► test window, read once ──► verdict
+```
+
+1. **Data.** The three verified MovieLens 1M files, judged by the Milestone 2 quality contract;
+   the raw files are never changed.
+2. **Split.** Milestone 2's single global time split at the 80th percentile of rating times
+   (2000-12-02): the 200,045 later ratings are the test window. Inside the 800,164 earlier
+   ratings, the last eighth in time is the validation window and the rest the training window.
+3. **Preprocessing and features.** Every feature is computed from ratings strictly before the
+   rating it predicts: user and movie offsets and counts, genre indicators, and gender, age and
+   occupation one-hot codes; numerical features are standardised with training statistics only.
+4. **Models.** In order of complexity, each compared with the ridge bias baseline: linear,
+   polynomial, ridge, lasso and elastic-net regression on the features above; a kNN model;
+   pruned trees and their ensembles; and the gated mixture of experts, whose gate weighs the
+   experts by the user's and the movie's training history.
+5. **Tuning.** Each model's settings are chosen by validation RMSE only, within 20
+   configurations per model: the two ridge penalties here; the lasso and elastic-net penalties
+   and mixing ratio; the number of neighbours; tree depth and the number of trees; the gate's
+   penalty.
+6. **Evaluation.** RMSE and MAE overall, per bucket and per star, with macro averages over stars
+   and users, on validation. The chosen models are refitted on all ratings before the cut and
+   scored once on the test window; each RMSE difference from the baseline gets a 95% interval
+   from a bootstrap that resamples users.
+
+**Assumptions.** Past ratings are informative about later ones; the validation window, just
+before the cut, represents the test window well enough to choose settings on; ratings are
+independent given the user and the movie, which the user-level bootstrap relaxes; and a user's
+or a movie's earlier ratings are all that is known about it at prediction time.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+results["figures"] = figures
+RESULTS.write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
+print(f"Results recorded in {RESULTS}")
+'''
