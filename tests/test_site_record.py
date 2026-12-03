@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -99,3 +100,29 @@ def test_a_pointer_the_results_file_lacks_is_refused(tmp_path: Path) -> None:
     pointers = {"missing": "/split/missing"}
     with pytest.raises(SystemExit, match="/split/missing"):
         site_record.sectioned(load(ROOT), "M2", found, "ms2-results/v1", pointers, TODAY)
+
+
+SECTIONS = ROOT / "contracts" / "site-sections"
+
+
+def test_every_recorded_section_shows_its_pointers_file() -> None:
+    """A.377: a section's entries are its pointers file's labels and pointers, in order."""
+    files = nonempty(sorted(SECTIONS.glob("*.toml")))
+    declared = {
+        path.stem: list(tomllib.loads(path.read_text(encoding="utf-8"))["pointers"].items())
+        for path in files
+    }
+    shown = {
+        section.milestone: [(entry.label, entry.pointer) for entry in section.entries]
+        for section in load(ROOT).milestones
+        if section.milestone in declared
+    }
+    assert shown == declared, sorted(set(shown) ^ set(declared))
+
+
+def test_the_m3_section_is_one_milestone_3_run() -> None:
+    """A.377: every Milestone 3 entry names ms3-results/v1 and one file's digest."""
+    section = next(s for s in load(ROOT).milestones if s.milestone == "M3")
+    entries = nonempty(section.entries)
+    assert {entry.evidence.contract for entry in entries} == {"ms3-results/v1"}, entries
+    assert len({entry.evidence.sha256 for entry in entries}) == 1, entries

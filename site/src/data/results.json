@@ -1,7 +1,7 @@
 {
   "contract": "site-results/v1",
-  "updated": "2026-11-18",
-  "protocol": "Protocol A, a global temporal split. Milestone 2 split the ratings once in time, its recorded cutoff and counts below; Milestone 3's validation and test boundaries are planned",
+  "updated": "2026-12-03",
+  "protocol": "Protocol A, a global temporal split into training, validation and test windows at the quantiles the evaluation protocol owns. Milestone 2 recorded the cuts and window counts below, and Milestone 3 trains, tunes and reports on those same windows",
   "milestones": [
     {
       "milestone": "M1",
@@ -446,7 +446,422 @@
     },
     {
       "milestone": "M3",
-      "entries": []
+      "entries": [
+        {
+          "label": "Validation cut",
+          "value": 974862386,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/cuts/validation"
+        },
+        {
+          "label": "Test cut",
+          "value": 975768738,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/cuts/test"
+        },
+        {
+          "label": "Training window: ratings",
+          "value": 700144,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/windows/train"
+        },
+        {
+          "label": "Validation window: ratings",
+          "value": 100020,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/windows/validation"
+        },
+        {
+          "label": "Test window: ratings",
+          "value": 200045,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/windows/test"
+        },
+        {
+          "label": "Warm validation ratings",
+          "value": 26246,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/validation_buckets/warm"
+        },
+        {
+          "label": "New-user validation ratings",
+          "value": 73740,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/validation_buckets/new-user"
+        },
+        {
+          "label": "New-movie validation ratings",
+          "value": 15,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/validation_buckets/new-movie"
+        },
+        {
+          "label": "Both-new validation ratings",
+          "value": 19,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/validation_buckets/both-new"
+        },
+        {
+          "label": "Movies in the training window",
+          "value": 3633,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/per_movie/movies"
+        },
+        {
+          "label": "Movies with fewer than 20 training ratings",
+          "value": 831,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/per_movie/under_20"
+        },
+        {
+          "label": "Median training ratings per movie",
+          "value": 86,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/per_movie/median"
+        },
+        {
+          "label": "Chosen λ_user",
+          "value": 25.0,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/chosen/lam_user"
+        },
+        {
+          "label": "Chosen λ_movie",
+          "value": 0.0,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/chosen/lam_movie"
+        },
+        {
+          "label": "Validation RMSE: global mean",
+          "value": 1.142572385094711,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/global mean/overall/rmse"
+        },
+        {
+          "label": "Validation RMSE: ridge bias baseline",
+          "value": 0.9790870240942423,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/overall/rmse"
+        },
+        {
+          "label": "Validation MAE: global mean",
+          "value": 0.946827698207245,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/global mean/overall/mae"
+        },
+        {
+          "label": "Validation MAE: ridge bias baseline",
+          "value": 0.7763792733982324,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/overall/mae"
+        },
+        {
+          "label": "Baseline RMSE below the global mean (%)",
+          "value": 14.30853424546199,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/baseline_gain_over_mean_percent"
+        },
+        {
+          "label": "Baseline minus global mean, RMSE",
+          "value": -0.16348536100046718,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/all validation ratings: baseline minus global mean/difference"
+        },
+        {
+          "label": "Baseline minus global mean, RMSE: 95% low",
+          "value": -0.17893727364711587,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/all validation ratings: baseline minus global mean/low"
+        },
+        {
+          "label": "Baseline minus global mean, RMSE: 95% high",
+          "value": -0.147625369769528,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/all validation ratings: baseline minus global mean/high"
+        },
+        {
+          "label": "Validation users, the clusters",
+          "value": 945.0,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/all validation ratings: baseline minus global mean/users"
+        },
+        {
+          "label": "New users: baseline minus global mean, RMSE",
+          "value": -0.15188110485856665,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/new users: baseline minus global mean/difference"
+        },
+        {
+          "label": "New users: baseline minus global mean, RMSE: 95% low",
+          "value": -0.16720912979810126,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/new users: baseline minus global mean/low"
+        },
+        {
+          "label": "New users: baseline minus global mean, RMSE: 95% high",
+          "value": -0.13677470126164612,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/new users: baseline minus global mean/high"
+        },
+        {
+          "label": "New validation users",
+          "value": 530.0,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/new users: baseline minus global mean/users"
+        },
+        {
+          "label": "Baseline minus movie mean, RMSE",
+          "value": -0.013135229033070184,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/all validation ratings: baseline minus movie mean/difference"
+        },
+        {
+          "label": "Baseline minus movie mean, RMSE: 95% low",
+          "value": -0.02190380766482977,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/all validation ratings: baseline minus movie mean/low"
+        },
+        {
+          "label": "Baseline minus movie mean, RMSE: 95% high",
+          "value": -0.005550507278150759,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/all validation ratings: baseline minus movie mean/high"
+        },
+        {
+          "label": "New users: baseline minus movie mean, RMSE",
+          "value": 0.0014747369523125942,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/new users: baseline minus movie mean/difference"
+        },
+        {
+          "label": "New users: baseline minus movie mean, RMSE: 95% low",
+          "value": -0.00013819662449034427,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/new users: baseline minus movie mean/low"
+        },
+        {
+          "label": "New users: baseline minus movie mean, RMSE: 95% high",
+          "value": 0.003063605062154118,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/intervals/new users: baseline minus movie mean/high"
+        },
+        {
+          "label": "Warm RMSE: ridge bias baseline",
+          "value": 0.9203265745593298,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/buckets/warm/rmse"
+        },
+        {
+          "label": "Warm RMSE: global mean",
+          "value": 1.1183009238775734,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/global mean/buckets/warm/rmse"
+        },
+        {
+          "label": "Warm RMSE: bias, no penalty",
+          "value": 0.9384579835971086,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/bias, no penalty/buckets/warm/rmse"
+        },
+        {
+          "label": "New-user RMSE: ridge bias baseline",
+          "value": 0.9989359401769423,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/buckets/new-user/rmse"
+        },
+        {
+          "label": "New-user RMSE: movie mean",
+          "value": 0.9974605223110092,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/movie mean/buckets/new-user/rmse"
+        },
+        {
+          "label": "Both-new RMSE: ridge bias baseline",
+          "value": 1.6046076962131313,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/buckets/both-new/rmse"
+        },
+        {
+          "label": "1-star RMSE: ridge bias baseline",
+          "value": 2.011868067722402,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/per_star/1/rmse"
+        },
+        {
+          "label": "2-star RMSE: ridge bias baseline",
+          "value": 1.316928771182829,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/per_star/2/rmse"
+        },
+        {
+          "label": "3-star RMSE: ridge bias baseline",
+          "value": 0.6823404042354478,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/per_star/3/rmse"
+        },
+        {
+          "label": "4-star RMSE: ridge bias baseline",
+          "value": 0.5354170484141131,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/per_star/4/rmse"
+        },
+        {
+          "label": "Star-averaged RMSE: ridge bias baseline",
+          "value": 1.1354011193573232,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/ridge bias baseline/macro_star/rmse"
+        },
+        {
+          "label": "Star-averaged RMSE: bias, no penalty",
+          "value": 1.13500416863795,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/bias, no penalty/macro_star/rmse"
+        },
+        {
+          "label": "Star-averaged RMSE: movie mean",
+          "value": 1.1509739454728907,
+          "evidence": {
+            "contract": "ms3-results/v1",
+            "sha256": "6e00faf0de8f73e8764fffe71febb274beadc08fae7505f50296efd8e8398b3f"
+          },
+          "pointer": "/scores/movie mean/macro_star/rmse"
+        }
+      ]
     },
     {
       "milestone": "M4",

@@ -132,10 +132,17 @@ def test_the_delivered_milestones_are_done_and_the_next_is_current() -> None:
 
 
 def test_the_protocol_separates_what_ran_from_what_is_planned() -> None:
-    """A.343: the header names the split Milestone 2 ran apart from what Milestone 3 plans."""
-    protocol = str(_load("results.json").get("protocol"))
-    assert "Milestone 2" in protocol, protocol
-    assert "Milestone 3" in protocol and "planned" in protocol, protocol
+    """A.343, A.377: the header names both milestones and calls Milestone 3 planned exactly
+    while its section holds no recorded entry, so it never claims more or less than was run."""
+    results = _load("results.json")
+    protocol = str(results.get("protocol"))
+    sections = results.get("milestones")
+    assert isinstance(sections, list), sections
+    recorded = {
+        str(section["milestone"]): bool(section["entries"]) for section in nonempty(sections)
+    }
+    assert "Milestone 2" in protocol and "Milestone 3" in protocol, protocol
+    assert ("planned" in protocol) == (not recorded.get("M3", False)), (protocol, recorded)
 
 
 def test_the_mixture_of_experts_is_listed_from_data() -> None:
