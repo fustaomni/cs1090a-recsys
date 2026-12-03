@@ -351,6 +351,11 @@ class = "project"
 reason = "this recommender Milestone 3 slides, rendered as one numbered PDF from a notebook run (A.372)"
 
 [[capabilities]]
+id = "task:notebook:pdf"
+class = "project"
+reason = "this recommender's executed notebooks printed to PDF, refused unless run top to bottom (A.380)"
+
+[[capabilities]]
 id = "task:model:fit"
 class = "project"
 reason = "this recommender fitted model as a governed artifact (A.100)"
@@ -419,6 +424,11 @@ reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the ve
 id = "script:scripts/ms3_slides.py"
 class = "project"
 reason = "this recommender Milestone 3 slides, rendered as one numbered PDF from a notebook run (A.372)"
+
+[[capabilities]]
+id = "script:scripts/notebook_pdf.py"
+class = "project"
+reason = "this recommender's executed notebooks printed to PDF, refused unless run top to bottom (A.380)"
 
 [[capabilities]]
 id = "script:scripts/wrangling.py"
