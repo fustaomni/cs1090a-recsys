@@ -4446,3 +4446,13 @@ branch = "feature/meeting"
 done_when = [
   { kind = "proof", test = "tests/test_site_bindings.py::test_the_next_meeting_is_scheduled_not_a_placeholder" },
 ]
+[[steps]]
+id = "A.379"
+title = "The results board holds a row pending for a milestone only while that milestone's section is unrecorded: each row is a test-window score, which the protocol reads once, in Milestone 4, while Milestone 3 tuned and reported its baselines on the validation window (its recorded section) and fitted no regression model, so every row the board still promised for Milestone 3 is due in Milestone 4; the site is redeployed and the deployment recorded"
+thread = "A"
+depends_on = ["A.377", "A.378"]
+because = { "A.377" = "the Milestone 3 section recorded from the run, beside board rows that still read Pending · M3", "A.378" = "the deploy that put both on the live Results page" }
+branch = "feature/board-m4"
+done_when = [
+  { kind = "proof", test = "tests/test_site_record.py::test_no_row_is_pending_for_a_recorded_milestone" },
+]
