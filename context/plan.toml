@@ -4424,3 +4424,15 @@ done_when = [
   { kind = "proof", test = "tests/test_site_bindings.py::test_the_site_cuts_where_the_protocol_does" },
   { kind = "proof", test = "tests/test_site_bindings.py::test_no_site_code_states_a_split_of_its_own" },
 ]
+[[steps]]
+id = "A.377"
+title = "The site's Milestone 3 section is recorded by site:record from the strict Milestone 3 run's results, each label read by its RFC 6901 pointer declared in contracts/site-sections/M3.toml and named with the file's SHA-256 under ms3-results/v1; the protocol sentence no longer calls Milestone 3's windows planned; and gates hold every recorded section to its pointers file and the M3 section to one Milestone 3 run"
+thread = "A"
+depends_on = ["A.375", "A.376"]
+because = { "A.375" = "the strict Milestone 3 run whose results.json every number in the notebook's prose is filled from", "A.376" = "the one split every stage and the site now share, which the site's protocol sentence still called planned for Milestone 3" }
+branch = "feature/site-m3"
+done_when = [
+  { kind = "path", path = "contracts/site-sections/M3.toml" },
+  { kind = "proof", test = "tests/test_site_record.py::test_every_recorded_section_shows_its_pointers_file" },
+  { kind = "proof", test = "tests/test_site_record.py::test_the_m3_section_is_one_milestone_3_run" },
+]
