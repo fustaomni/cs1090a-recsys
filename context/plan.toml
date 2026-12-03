@@ -4444,5 +4444,5 @@ depends_on = ["A.377"]
 because = { "A.377" = "the Milestone 3 results recorded onto the site, which go live in the same deploy" }
 branch = "feature/meeting"
 done_when = [
-  { kind = "proof", test = "tests/test_site_bindings.py::test_the_group_card_names_the_next_meeting" },
+  { kind = "proof", test = "tests/test_site_bindings.py::test_the_next_meeting_is_scheduled_not_a_placeholder" },
 ]
