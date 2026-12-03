@@ -4468,3 +4468,14 @@ done_when = [
   { kind = "proof", test = "tests/test_notebook_pdf.py::test_a_notebook_not_run_top_to_bottom_is_refused" },
   { kind = "task", name = "notebook:pdf" },
 ]
+[[steps]]
+id = "A.381"
+title = "The Milestone 3 notebook opens as Milestone 2's does, with the Harvard SEAS logo, and states the project's original research question as the site's Overview does, its title, question and summary held to project.json and its logo to Milestone 2's by gates; the notebook is recomposed, re-run top to bottom on MovieLens 1M and printed again to PDF"
+thread = "A"
+depends_on = ["A.375", "A.380"]
+because = { "A.375" = "the strict Milestone 3 run the notebook is re-run as", "A.380" = "notebook:pdf, which prints the re-run notebook" }
+branch = "feature/ms3-header"
+done_when = [
+  { kind = "proof", test = "tests/test_ms3_header.py::test_the_header_carries_milestone_2s_logo" },
+  { kind = "proof", test = "tests/test_ms3_header.py::test_the_header_states_the_sites_research_question" },
+]
