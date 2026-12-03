@@ -552,6 +552,11 @@ run = 'uv run --no-sync python scripts/ms3_slides.py "${usage_run?}" "${usage_ou
 description = "Fit the declared baseline from committed code on the verified data, record and admit it"
 run = "uv run --no-sync python scripts/model_run.py"
 
+[tasks."notebook:pdf"]
+description = "Print an executed notebook to PDF in headless Chromium, refusing one not run top to bottom"
+usage = 'arg "<notebook>" help="An executed notebook, as ms3:execute saved it"; arg "<out>" help="Where the PDF is written"'
+run = 'uv run --no-sync python scripts/notebook_pdf.py "${usage_notebook?}" "${usage_out?}"'
+
 [tasks."site:movielens"]
 description = "Regenerate site/src/data/movielens.json from a verified MovieLens 1M folder, with digests"
 usage = 'arg "<folder>" help="The ml-1m folder that data:fetch verified and unpacked"'
