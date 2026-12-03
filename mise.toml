@@ -533,6 +533,11 @@ description = "Run the Milestone 2 notebook in a fresh kernel on verified MovieL
 usage = 'arg "<data>" help="The ml-1m folder data:fetch verified and published"; arg "<out>" help="Where the executed notebook and results.json are saved"'
 run = 'uv run --no-sync python scripts/ms2_execute.py "${usage_data?}" "${usage_out?}"'
 
+[tasks."notebook:compose"]
+description = "Compose a notebook from a spec of notebooks and inline cells, emitted as a source-apply spec that creates it"
+usage = 'arg "<spec>" help="The compose spec: its output and its parts, in order"; arg "<out>" help="Where the source-apply spec is written"'
+run = 'uv run --no-sync python scripts/notebook_compose.py "${usage_spec?}" "${usage_out?}"'
+
 [tasks."ms3:execute"]
 description = "Run the Milestone 3 notebook in a fresh kernel on verified MovieLens 1M and save it with its figures"
 usage = 'arg "<data>" help="The ml-1m folder data:fetch verified and published"; arg "<out>" help="Where the executed notebook, results.json and figures/ are saved"'

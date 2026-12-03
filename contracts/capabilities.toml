@@ -322,6 +322,12 @@ implementation = "scripts/ms2_execute.py"
 emits = "text"
 
 [[capabilities]]
+task = "notebook:compose"
+version = "1.0.0"
+implementation = "scripts/notebook_compose.py"
+emits = "text"
+
+[[capabilities]]
 task = "ms3:execute"
 version = "1.0.0"
 implementation = "scripts/ms3_execute.py"
