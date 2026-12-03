@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from ms2_fixture import MOVIES, RATINGS, USERS
 
 import ms3_execute
 import ms3_slides
+import notebook_compose
 from nonvacuous import nonempty
 
 SECTIONS = ("Project question", "EDA", "Baseline model", "Results", "The modeling pipeline")
@@ -39,6 +41,8 @@ FIELDS = (
     "scores",
     "rmse_by_history",
     "baseline_gain_over_mean_percent",
+    "intervals",
+    "cuts",
     "figures",
 )
 MODELS = ("global mean", "user mean", "movie mean", "bias, no penalty", "ridge bias baseline")
@@ -134,3 +138,24 @@ def test_the_slides_refuse_a_run_without_its_figures(
     (tmp_path / "results.json").write_text(json.dumps(found), encoding="utf-8")
     with pytest.raises(SystemExit, match="ms3:execute"):
         ms3_slides.render(tmp_path, tmp_path / "out")
+
+
+def test_the_test_window_is_milestone_2s(run: tuple[Any, dict[str, Any], Path]) -> None:
+    """A.373: Milestone 2's test window stays whole; training and validation split the rest."""
+    _, found, out = run
+    ms2 = json.loads((out / "ms2-results.json").read_text(encoding="utf-8"))
+    windows = found["windows"]
+    assert windows["test"] == ms2["split"]["test"]
+    assert windows["train"] + windows["validation"] == ms2["split"]["train"]
+    assert found["cuts"]["test"] == ms2["split"]["cutoff"]
+    baseline = found["scores"]["ridge bias baseline"]
+    assert {"per_star", "macro_star", "macro_user"} <= set(baseline)
+
+
+def test_the_notebook_is_what_its_compose_spec_composes() -> None:
+    """A.373: the notebook is the title, the question, the Milestone 2 cells, then Milestone 3."""
+    spec_path = ms3_execute.NOTEBOOK.with_suffix(".compose.toml")
+    spec = tomllib.loads(spec_path.read_text(encoding="utf-8"))
+    assert spec["output"] == "notebooks/milestone3.ipynb"
+    composed = notebook_compose.compose(spec)
+    assert ms3_execute.NOTEBOOK.read_text(encoding="utf-8") == composed
