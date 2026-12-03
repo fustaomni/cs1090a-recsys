@@ -4388,3 +4388,17 @@ done_when = [
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_test_window_is_milestone_2s" },
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_notebook_is_what_its_compose_spec_composes" },
 ]
+[[steps]]
+id = "A.374"
+title = "The evaluation protocol owns the train, validation and test split: its [split] is Milestone 2's delivered three windows, cut at the 0.7 and 0.8 quantiles, project_split is the one function every later stage takes its windows from, and gates refuse a model-run declaration, the submitted Milestone 2 notebook or the Milestone 3 windows that disagree with it, and any script that states a split fraction of its own"
+thread = "A"
+depends_on = ["A.284", "A.350", "A.373"]
+because = { "A.284" = "the research policy whose digest every evaluation names, so its split is the declared one", "A.350" = "Milestone 2's three-way split, delivered at the 0.7 and 0.8 quantiles, the source of truth", "A.373" = "the Milestone 3 notebook, whose last-eighth cut was a second construction of the validation window" }
+branch = "feature/eval-split"
+done_when = [
+  { kind = "proof", test = "tests/test_ms2_split.py::test_the_evaluation_protocol_declares_milestone_2s_cuts" },
+  { kind = "proof", test = "tests/test_ms2_split.py::test_the_project_split_is_the_protocols_three_windows" },
+  { kind = "proof", test = "tests/test_ms2_split.py::test_every_model_run_declares_the_protocols_split" },
+  { kind = "proof", test = "tests/test_ms2_split.py::test_no_script_or_milestone_3_cell_states_a_split_fraction" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_test_window_is_milestone_2s" },
+]
