@@ -126,3 +126,15 @@ def test_the_m3_section_is_one_milestone_3_run() -> None:
     entries = nonempty(section.entries)
     assert {entry.evidence.contract for entry in entries} == {"ms3-results/v1"}, entries
     assert len({entry.evidence.sha256 for entry in entries}) == 1, entries
+
+
+def test_no_row_is_pending_for_a_recorded_milestone() -> None:
+    """A.379: a board row waits on a milestone only while that milestone's section is empty."""
+    results = load(ROOT)
+    recorded = {section.milestone for section in results.milestones if section.entries}
+    stale = [
+        row.key
+        for row in nonempty(results.rows)
+        if row.status == "pending" and row.milestone in recorded
+    ]
+    assert stale == [], (stale, sorted(recorded))
