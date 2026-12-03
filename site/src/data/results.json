@@ -883,7 +883,7 @@
       "key": "baseline:global-mean",
       "name": "Global mean",
       "kind": "baseline",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -892,7 +892,7 @@
       "key": "baseline:user-mean",
       "name": "User mean",
       "kind": "baseline",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -901,7 +901,7 @@
       "key": "baseline:movie-mean",
       "name": "Movie mean",
       "kind": "baseline",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -910,7 +910,7 @@
       "key": "baseline:bias",
       "name": "Regularised bias model",
       "kind": "baseline",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -919,7 +919,7 @@
       "key": "model:1",
       "name": "Simple linear regression",
       "kind": "model",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -928,7 +928,7 @@
       "key": "model:2",
       "name": "Multi-linear regression",
       "kind": "model",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -937,7 +937,7 @@
       "key": "model:3",
       "name": "Polynomial and interaction terms",
       "kind": "model",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -946,7 +946,7 @@
       "key": "model:4",
       "name": "Ridge regression",
       "kind": "model",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
@@ -955,7 +955,7 @@
       "key": "model:5",
       "name": "Lasso regression",
       "kind": "model",
-      "milestone": "M3",
+      "milestone": "M4",
       "status": "pending",
       "metrics": null,
       "run_id": null
