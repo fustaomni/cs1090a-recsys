@@ -4456,3 +4456,15 @@ branch = "feature/board-m4"
 done_when = [
   { kind = "proof", test = "tests/test_site_record.py::test_no_row_is_pending_for_a_recorded_milestone" },
 ]
+[[steps]]
+id = "A.380"
+title = "notebook:pdf prints an executed notebook to PDF with nbconvert's WebPDF exporter in headless Chromium, without LaTeX, and refuses any notebook whose code cells did not all run in one kernel from the first, in order, so the Milestone 3 PDF is exactly the run ms3:execute recorded, every output kept"
+thread = "A"
+depends_on = ["A.375"]
+because = { "A.375" = "the strict Milestone 3 run, executed top to bottom in a fresh kernel, that the PDF prints" }
+branch = "feature/notebook-pdf"
+done_when = [
+  { kind = "proof", test = "tests/test_notebook_pdf.py::test_a_notebook_run_top_to_bottom_is_accepted" },
+  { kind = "proof", test = "tests/test_notebook_pdf.py::test_a_notebook_not_run_top_to_bottom_is_refused" },
+  { kind = "task", name = "notebook:pdf" },
+]
