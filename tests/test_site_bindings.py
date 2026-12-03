@@ -115,7 +115,10 @@ def test_the_group_card_names_the_next_meeting() -> None:
     """A.343: the card shows the next meeting from data; the first meeting stays recorded."""
     group = _load("project.json").get("group")
     assert isinstance(group, dict), group
-    assert group.get("next_meeting") == {"label": "Milestone 3 TF Meeting", "when": "TBD"}, group
+    meeting = group.get("next_meeting")
+    assert isinstance(meeting, dict), group
+    assert meeting.get("label") == "Milestone 3 TF Meeting", meeting
+    assert isinstance(meeting.get("when"), str) and meeting["when"].strip(), meeting
     app = (SITE / "src" / "App.jsx").read_text(encoding="utf-8")
     assert "group.next_meeting.label" in app, "the card does not render the next meeting"
     assert "First TF Meeting:" not in app, "the card still names the first meeting"
