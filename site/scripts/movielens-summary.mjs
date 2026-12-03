@@ -9,8 +9,10 @@ import { join } from "node:path";
 import { summarise } from "../src/mechanisms/lib/movielens.js";
 
 const folder = process.argv[2];
-if (!folder) {
-  process.stderr.write("usage: node site/scripts/movielens-summary.mjs <ml-1m folder>\n");
+// The evaluation protocol's splits, as site:movielens prints them: the project's, then sensitivity.
+const protocol = process.argv[3] ? JSON.parse(process.argv[3]) : null;
+if (!folder || !protocol) {
+  process.stderr.write("usage: node site/scripts/movielens-summary.mjs <ml-1m folder> <splits>\n");
   process.exit(2);
 }
 const read = (name) => readFileSync(join(folder, name));
@@ -34,6 +36,7 @@ const summary = summarise({
   movies: latin1(movieBytes),
   users: latin1(read("users.dat")),
   nonUtf8MovieLines,
+  splits: [protocol.project, ...protocol.sensitivity],
 });
 const source = {
   dataset: "MovieLens 1M, GroupLens Research (files.grouplens.org/datasets/movielens/ml-1m.zip)",
@@ -48,4 +51,4 @@ const source = {
   script: "site/scripts/movielens-summary.mjs",
 };
 const target = new URL("../src/data/movielens.json", import.meta.url);
-writeFileSync(target, `${JSON.stringify({ source, ...summary })}\n`);
+writeFileSync(target, `${JSON.stringify({ source, protocol, ...summary })}\n`);

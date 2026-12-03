@@ -11,6 +11,7 @@ cold.
 from __future__ import annotations
 
 import hashlib
+import json
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,11 +33,18 @@ class Split(Contract):
     protocol: str = Field(min_length=1)
     validation_quantile: float = Field(gt=0, lt=1)
     test_quantile: float = Field(gt=0, lt=1)
+    sensitivity: tuple[tuple[float, float], ...] = ()
 
     @model_validator(mode="after")
     def _validation_first(self) -> Self:
         if not self.validation_quantile < self.test_quantile:
             raise ValueError("the validation cut must come before the test cut")
+        return self
+
+    @model_validator(mode="after")
+    def _sensitivity_pairs(self) -> Self:
+        if any(not 0 < low < high < 1 for low, high in self.sensitivity):
+            raise ValueError("a sensitivity split must cut validation before test, inside (0, 1)")
         return self
 
 
@@ -109,3 +117,15 @@ def project_split(ratings: tuple[Rating, ...]) -> ThreeWaySplit:
     """The project's three windows: split_three at the declared protocol's two quantiles."""
     split = load(PROTOCOL).split
     return split_three(ratings, split.validation_quantile, split.test_quantile)
+
+
+def main() -> int:
+    """Print the declared splits as JSON for the site's build (A.376): the project's first."""
+    split = load(PROTOCOL).split
+    project = [split.validation_quantile, split.test_quantile]
+    print(json.dumps({"project": project, "sensitivity": [list(p) for p in split.sensitivity]}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -19,7 +19,8 @@ const users = [
   "3::M::25::15::55117",
   "4::F::45::7::02460",
 ].join("\n");
-const small = summarise({ ratings, movies, users, nonUtf8MovieLines: 0 });
+const declared = [data.protocol.project, ...data.protocol.sensitivity];
+const small = summarise({ ratings, movies, users, nonUtf8MovieLines: 0, splits: declared });
 
 describe("summarising the MovieLens files", () => {
   it("counts the structure", () => {
@@ -31,11 +32,12 @@ describe("summarising the MovieLens files", () => {
 
   it("cuts at a quantile and moves past a shared timestamp", () => {
     expect(cutIndex([1, 2, 3, 4, 5], 0.8)).toBe(4);
-    expect(cutIndex([1, 2, 2, 2, 5], 0.4)).toBe(4);
+    // Back to the first rating sharing the timestamp, as Milestone 2's time_cutoff cuts.
+    expect(cutIndex([1, 2, 2, 2, 5], 0.4)).toBe(1);
   });
 
   it("splits into windows that partition the rows", () => {
-    const split = small.splits["0.8/0.9"];
+    const split = small.splits[small.projectSplit];
     const { train, valid, test } = split.windows;
     expect(train.rows + valid.rows + test.rows).toBe(20);
     expect(split.training.counts.reduce((s, n) => s + n, 0)).toBe(train.rows);
@@ -56,7 +58,8 @@ describe("the committed MovieLens 1M summary", () => {
   });
 
   it("puts the cutoffs in time order and partitions every split", () => {
-    const days = [0.8, 0.85, 0.9, 0.95].map((q) => data.quantiles[q].day);
+    const cuts = Object.keys(data.quantiles).sort((a, b) => Number(a) - Number(b));
+    const days = cuts.map((q) => data.quantiles[q].day);
     for (let k = 1; k < days.length; k += 1) expect(days[k]).toBeGreaterThanOrEqual(days[k - 1]);
     for (const split of Object.values(data.splits)) {
       const { train, valid, test } = split.windows;

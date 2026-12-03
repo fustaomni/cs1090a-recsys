@@ -6,7 +6,7 @@ import { mulberry32, normal } from "./random.js";
 import { timedRatings } from "./ratings.js";
 import { byTime } from "./timecv.js";
 
-const real = shares(data.splits["0.8/0.9"].training.counts);
+const real = shares(data.splits[data.projectSplit].training.counts);
 
 describe("pooled against macro error", () => {
   it("gives the macro floors 1.20 and the square root of two at a constant 3", () => {

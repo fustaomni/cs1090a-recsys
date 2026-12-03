@@ -4413,3 +4413,14 @@ done_when = [
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_a_placeholder_is_filled_from_the_results_and_a_wrong_one_is_named" },
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_prose_states_no_result_number_by_hand" },
 ]
+[[steps]]
+id = "A.376"
+title = "No split is typed anywhere but the evaluation protocol: the protocol also owns the sensitivity splits, site:movielens hands its splits to the site's summary as data, the site cuts by Milestone 2's rule so its project windows equal Milestone 2's split audit, every lab and test reads the project split from movielens.json, and gates refuse a split key or split constant typed in site code and any window that differs from Milestone 2's"
+thread = "A"
+depends_on = ["A.374"]
+because = { "A.374" = "the evaluation protocol, owner of Milestone 2's split for every later stage, which the site still restated in its own constants" }
+branch = "feature/site-split"
+done_when = [
+  { kind = "proof", test = "tests/test_site_bindings.py::test_the_site_cuts_where_the_protocol_does" },
+  { kind = "proof", test = "tests/test_site_bindings.py::test_no_site_code_states_a_split_of_its_own" },
+]

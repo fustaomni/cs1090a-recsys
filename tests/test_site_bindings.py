@@ -196,6 +196,40 @@ def test_the_split_audit_is_recorded_from_the_notebook_run() -> None:
     assert missing == [], missing
 
 
+# A split stated outside the protocol: a "q/q" key, or a QUANTILES or SPLITS constant (A.376).
+TYPED_SPLIT = re.compile(r"""["'`]0?\.\d+/0?\.\d+["'`]|\b(?:QUANTILES|SPLITS)\s*=""")
+
+
+def test_the_site_cuts_where_the_protocol_does() -> None:
+    """A.376: the site's project split is the protocol's, and its windows are Milestone 2's."""
+    protocol = ROOT / "contracts" / "evaluation-protocol.toml"
+    split = tomllib.loads(protocol.read_text("utf-8"))["split"]
+    summary = json.loads((SITE / "src" / "data" / "movielens.json").read_text("utf-8"))
+    pairs = [[split["validation_quantile"], split["test_quantile"]], *split["sensitivity"]]
+    keys = [f"{low}/{high}" for low, high in pairs]
+    assert summary["projectSplit"] == keys[0], summary["projectSplit"]
+    assert list(summary["splits"]) == keys, list(summary["splits"])
+    windows = summary["splits"][keys[0]]["windows"]
+    found = [windows[name]["rows"] for name in ("train", "valid", "test")]
+    expected = [_ms2(f"/split_audit/windows/{window}/ratings") for window in SPLIT_WINDOWS]
+    assert found == expected, (found, expected)
+
+
+def test_no_site_code_states_a_split_of_its_own() -> None:
+    """A.376: no site source or build script types a split key or a split constant."""
+    code = {".js", ".jsx", ".mjs"}
+    paths = [p for p in sorted((SITE / "src").rglob("*")) if p.suffix in code]
+    paths += sorted((SITE / "scripts").glob("*.mjs"))
+    assert len(paths) > 10, len(paths)
+    typed = [
+        f"{path.relative_to(ROOT)}:{number}"
+        for path in paths
+        for number, line in enumerate(path.read_text("utf-8").splitlines(), 1)
+        if TYPED_SPLIT.search(line)
+    ]
+    assert typed == [], typed
+
+
 def _ms2(pointer: str) -> object:
     """One value the notebook recorded for Milestone 2, read from Results by its pointer."""
     sections = _load("results.json").get("milestones")

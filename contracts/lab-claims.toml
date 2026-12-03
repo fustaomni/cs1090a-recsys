@@ -547,7 +547,7 @@ evidence = "site/src/mechanisms/lib/moefit.test.js > fitGate > routes each regio
 [[claims]]
 lab = "T1"
 claim = "Rating values stay locked until the split is made, the risk register included."
-evidence = "site/src/mechanisms/lib/register.test.js > the risk register, as Technique 1 shows it > shows no rating value until the split is made, for either pair of cutoffs"
+evidence = "site/src/mechanisms/lib/register.test.js > the risk register, as Technique 1 shows it > shows no rating value until the split is made, for every declared split"
 
 [[claims]]
 lab = "T1"

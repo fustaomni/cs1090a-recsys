@@ -8,7 +8,7 @@ import { steps } from "../lib/grid.js";
 import { constantErrors, errors, shares, weightedLine } from "../lib/macro.js";
 import { mulberry32, normal } from "../lib/random.js";
 
-const REAL = shares(data.splits["0.8/0.9"].training.counts);
+const REAL = shares(data.splits[data.projectSplit].training.counts);
 const UNIFORM = [0.2, 0.2, 0.2, 0.2, 0.2];
 const C = steps(1, 5, 161);
 const STARS = ["1★", "2★", "3★", "4★", "5★"];
