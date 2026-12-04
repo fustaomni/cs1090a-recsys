@@ -43,7 +43,7 @@ def test_milestone_2_is_composed_whole_and_unchanged() -> None:
     composed = [cell for cell in _cells("milestone3.ipynb") if _prefix(cell) == "ms2"]
     original = _cells("milestone2.ipynb")
     assert len(composed) == len(original)
-    for mine, theirs in zip(nonempty(composed), original, strict=True):
+    for mine, theirs in nonempty(list(zip(composed, original, strict=True))):
         assert mine["cell_type"] == theirs["cell_type"]
         assert _text(mine) == _text(theirs).strip("\n")
 
