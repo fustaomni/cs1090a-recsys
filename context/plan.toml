@@ -4491,3 +4491,15 @@ done_when = [
   { kind = "proof", test = "tests/test_site_numbers.py::test_the_shared_number_format_hides_the_sign_of_zero" },
   { kind = "task", name = "site:test" },
 ]
+[[steps]]
+id = "A.383"
+title = "The Milestone 3 notebook opens with the Harvard SEAS logo and the course, the original research question and the contents, then holds Part I, the Milestone 2 notebook whole, every cell in its order and unchanged, and then Part II, Milestone 3, so a reader sees Milestone 3 appended after the Milestone 2 work it continues; every contents link names exactly one anchor; the notebook is recomposed, re-run top to bottom on MovieLens 1M and printed again to PDF"
+thread = "A"
+depends_on = ["A.373", "A.381"]
+because = { "A.373" = "notebook:compose and the spec that composes the Milestone 3 notebook", "A.381" = "the header, logo and original research question this keeps first" }
+branch = "feature/ms3-appends-ms2"
+done_when = [
+  { kind = "proof", test = "tests/test_ms3_order.py::test_milestone_2_is_composed_whole_and_unchanged" },
+  { kind = "proof", test = "tests/test_ms3_order.py::test_the_notebook_opens_with_its_header_then_milestone_2_then_milestone_3" },
+  { kind = "proof", test = "tests/test_ms3_order.py::test_every_contents_link_names_exactly_one_anchor" },
+]

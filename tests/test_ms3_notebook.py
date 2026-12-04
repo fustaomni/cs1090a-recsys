@@ -78,10 +78,12 @@ def test_the_notebook_opens_with_the_group_and_a_table_of_contents() -> None:
 
 def test_every_section_the_milestone_requires_is_present_in_order() -> None:
     notebook = nbformat.read(ms3_execute.NOTEBOOK, as_version=4)
+    # MILESTONE 3'S OWN CELLS (A.383): Part I is the Milestone 2 notebook whole, its cells ids
+    # ms2-NNN, and its sections are proved by test_ms2_notebook, so they are not counted here.
     headings = [
         line[2:].strip()
         for cell in notebook.cells
-        if cell.cell_type == "markdown"
+        if cell.cell_type == "markdown" and not str(cell.id).startswith("ms2-")
         for line in cell.source.splitlines()
         if line.startswith("# ")
     ]

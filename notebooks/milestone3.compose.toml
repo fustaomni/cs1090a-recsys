@@ -1,7 +1,8 @@
 # notebooks/milestone3.compose.toml
-# The Milestone 3 notebook as data (A.373), in the rubric's order: the title and contents, the
-# project question, then EDA, which opens with the Milestone 2 notebook, then the baseline,
-# results and pipeline. notebook:compose turns it into the source-apply spec that writes it.
+# The Milestone 3 notebook as data (A.373, A.383): the logo and course, the original research
+# question and the contents; Part I, the Milestone 2 notebook whole and unchanged; then Part II,
+# Milestone 3's project question, EDA, baseline, results and pipeline. notebook:compose turns it
+# into the source-apply spec that writes it.
 output = "notebooks/milestone3.ipynb"
 
 [[parts]]
@@ -40,6 +41,11 @@ Every phase is fixed before any result is seen: the split, the baselines, the tu
 
 ## Table of contents
 
+**Part I · [Milestone 2, as submitted](#part-1-milestone-2)**: the Milestone 2 notebook, every
+cell in its original order and unchanged.
+
+**Part II · [Milestone 3](#part-2-milestone-3)**
+
 1. [Project question](#project-question)
 2. [EDA](#eda)
    1. [The cleaned data (Milestone 2)](#the-cleaned-data)
@@ -61,6 +67,35 @@ Every computation is a pure, tested function in `scripts/wrangling.py` or
 `scripts/milestone3.py`; the notebook only calls them and reads the verified MovieLens 1M files
 without changing them. Its one random step, the bootstrap, is seeded, so every run reproduces
 the same numbers.
+'''
+
+[[parts]]
+prefix = "part1"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="part-1-milestone-2"></a>
+# Part I · Milestone 2, as submitted
+
+The cells from here to Part II are the Milestone 2 notebook, every cell in its original order
+and unchanged. They run first, in this same kernel, on the same verified MovieLens 1M files.
+'''
+
+[[parts]]
+prefix = "ms2"
+notebook = "notebooks/milestone2.ipynb"
+
+[[parts]]
+prefix = "part2"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="part-2-milestone-3"></a>
+# Part II · Milestone 3
+
+Everything below is Milestone 3, appended after the Milestone 2 notebook above.
 '''
 
 [[parts]]
@@ -105,19 +140,13 @@ source = '''
 <a id="the-cleaned-data"></a>
 ## The cleaned data (Milestone 2)
 
-The cells below are the Milestone 2 notebook, run unchanged apart from its title and its first
-statement of the question. They read the verified MovieLens 1M files, check them against the
-quality contract, record each cleaning decision and make the 80th-percentile time split that the
+Part I above is the Milestone 2 notebook, run in full and unchanged in this same kernel. It read
+the verified MovieLens 1M files, checked them against the
+quality contract, recorded each cleaning decision and made the 80th-percentile time split that the
 rest of this notebook keeps. Its findings are this milestone's starting point: no row needed
 removing, the 1-star class is the rarest, and nearly half of the test ratings come from users
 with no earlier rating.
 '''
-
-[[parts]]
-prefix = "ms2"
-notebook = "notebooks/milestone2.ipynb"
-drop_containing = ["Milestone 2: Data Wrangling and Project Redefinition", "# Project question"]
-demote_headings = 2
 
 [[parts]]
 prefix = "ms3"
