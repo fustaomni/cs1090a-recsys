@@ -4511,7 +4511,18 @@ depends_on = ["A.372", "A.383"]
 because = { "A.372" = "ms3:slides, the renderer this restyles and narrows to the second half", "A.383" = "the Milestone 3 notebook whose run the slides read" }
 branch = "feature/ms3-slides-second-half"
 done_when = [
-  { kind = "proof", test = "tests/test_ms3_slides.py::test_the_slides_continue_the_first_half_as_slides_six_to_ten" },
+  { kind = "proof", test = "tests/test_ms3_slides.py::test_the_slides_continue_the_first_half_after_its_last_slide" },
   { kind = "proof", test = "tests/test_ms3_slides.py::test_every_number_on_a_slide_is_read_from_the_run" },
   { kind = "proof", test = "tests/test_ms3_slides.py::test_the_weakness_slide_says_whether_the_interval_includes_zero" },
+]
+[[steps]]
+id = "A.385"
+title = "ms3:slides renders the second half of the Milestone 3 presentation as two dense reference slides, as Milestone 2's were, so a question from the teaching staff is answered without paging: one holds the baseline, every model's validation scores, the RMSE by star, the gain with its interval and the new-user and per-star weaknesses; one holds the pipeline by milestone, the Milestone 4 plan by member and the questions for the TF; it names only the group's two current members, and every card sits behind the chart drawn on it"
+thread = "A"
+depends_on = ["A.384"]
+because = { "A.384" = "the five second-half slides this compacts, whose cards hid the charts drawn on them" }
+branch = "feature/ms3-slides-compact"
+done_when = [
+  { kind = "proof", test = "tests/test_ms3_slides.py::test_the_second_half_is_a_results_slide_and_a_plan_slide" },
+  { kind = "proof", test = "tests/test_ms3_slides.py::test_no_chart_is_hidden_behind_a_card" },
 ]
