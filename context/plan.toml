@@ -4370,7 +4370,7 @@ depends_on = ["A.371"]
 because = { "A.371" = "the notebook run whose results and figures the slides are rendered from" }
 done_when = [
   { kind = "task", name = "test" },
-  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_slides_render_ten_numbered_pages_from_the_run" },
+  { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_slides_render_the_second_half_from_the_run" },
   { kind = "proof", test = "tests/test_ms3_notebook.py::test_the_slides_refuse_a_run_without_its_figures" },
 ]
 [[steps]]
@@ -4502,4 +4502,16 @@ done_when = [
   { kind = "proof", test = "tests/test_ms3_order.py::test_milestone_2_is_composed_whole_and_unchanged" },
   { kind = "proof", test = "tests/test_ms3_order.py::test_the_notebook_opens_with_its_header_then_milestone_2_then_milestone_3" },
   { kind = "proof", test = "tests/test_ms3_order.py::test_every_contents_link_names_exactly_one_anchor" },
+]
+[[steps]]
+id = "A.384"
+title = "ms3:slides renders the second half of the Milestone 3 presentation, slides 6 to 10 after the five on the data and its EDA, in that half's design: the baseline and its tuned penalties, the validation results with the user-bootstrap interval, where the baseline is weak by star and for new users, the leakage-safe pipeline, and the Milestone 4 plan with questions for the TF; every number is read from the notebook run's results.json and every chart is a figure it saved"
+thread = "A"
+depends_on = ["A.372", "A.383"]
+because = { "A.372" = "ms3:slides, the renderer this restyles and narrows to the second half", "A.383" = "the Milestone 3 notebook whose run the slides read" }
+branch = "feature/ms3-slides-second-half"
+done_when = [
+  { kind = "proof", test = "tests/test_ms3_slides.py::test_the_slides_continue_the_first_half_as_slides_six_to_ten" },
+  { kind = "proof", test = "tests/test_ms3_slides.py::test_every_number_on_a_slide_is_read_from_the_run" },
+  { kind = "proof", test = "tests/test_ms3_slides.py::test_the_weakness_slide_says_whether_the_interval_includes_zero" },
 ]

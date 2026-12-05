@@ -125,13 +125,13 @@ def test_every_figure_is_titled_with_labelled_axes(run: tuple[Any, dict[str, Any
         assert (out / "figures" / f"{figure['name']}.png").is_file()
 
 
-def test_the_slides_render_ten_numbered_pages_from_the_run(
+def test_the_slides_render_the_second_half_from_the_run(
     run: tuple[Any, dict[str, Any], Path], tmp_path: Path
 ) -> None:
     _, _, out = run
     pdf = ms3_slides.render(out, tmp_path)
     pages = re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes())
-    assert len(pages) == 10
+    assert len(pages) == ms3_slides.SLIDES
 
 
 def test_the_slides_refuse_a_run_without_its_figures(
