@@ -1510,7 +1510,7 @@
  
  [[problems]]
  code = "ERR_TEMPLATE_UNPINNED"
-@@ -1086,151 +798,371 @@
+@@ -1086,151 +798,381 @@
  severity = "error"
  
  [[problems]]
@@ -2029,4 +2029,14 @@
 +[[problems]]
 +code = "ERR_ACCEPTANCE_UNREPRODUCED"
 +title = "Only reproduced evidence supports a conclusion"
++severity = "error"
++
++[[problems]]
++code = "ERR_SIGN_FLIP_INPUT_MISSING"
++title = "The sign-flip evidence must be supplied"
++severity = "error"
++
++[[problems]]
++code = "ERR_SIGN_FLIP_RATING_LEVEL"
++title = "Signs are flipped per user, never per rating"
 +severity = "error"
