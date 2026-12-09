@@ -328,6 +328,12 @@ implementation = "scripts/notebook_compose.py"
 emits = "text"
 
 [[capabilities]]
+task = "ms4:deck"
+version = "1.0.0"
+implementation = "scripts/ms4_deck.py"
+emits = "text"
+
+[[capabilities]]
 task = "ms4:execute"
 version = "1.0.0"
 implementation = "scripts/ms4_execute.py"

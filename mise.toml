@@ -548,6 +548,11 @@ description = "Run the Milestone 4 main notebook in a fresh kernel on verified M
 usage = 'arg "<data>" help="The ml-1m folder data:fetch verified and published"; arg "<out>" help="Where the executed notebook and results.json are saved"'
 run = 'uv run --no-sync python scripts/ms4_execute.py "${usage_data?}" "${usage_out?}"'
 
+[tasks."ms4:deck"]
+description = "Render the Milestone 4 video deck (.pptx) from one run, every number read from it"
+usage = "arg \"<run>\" help=\"A run directory holding results.json, as ms4:execute writes it\"\narg \"<out>\" help=\"The directory the deck is written into\""
+run = 'uv run --no-sync python scripts/ms4_deck.py "${usage_run?}" "${usage_out?}"'
+
 [tasks."ms3:slides"]
 description = "Render the Milestone 3 slides as one numbered PDF from an ms3:execute run"
 usage = 'arg "<run>" help="The folder ms3:execute saved its results.json and figures/ into"; arg "<out>" help="Where milestone3-slides.pdf is written"'
