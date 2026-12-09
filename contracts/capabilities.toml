@@ -346,6 +346,12 @@ implementation = "scripts/ms3_execute.py"
 emits = "text"
 
 [[capabilities]]
+task = "ms4:report"
+version = "1.0.0"
+implementation = "scripts/ms4_report.py"
+emits = "text"
+
+[[capabilities]]
 task = "ms3:slides"
 version = "1.0.0"
 implementation = "scripts/ms3_slides.py"

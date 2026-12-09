@@ -391,19 +391,9 @@ class = "project"
 reason = "this study's technique 12: the user-level sign-flip permutation test with its symmetry check (A.234)"
 
 [[capabilities]]
-id = "script:scripts/ms4_deck.py"
-class = "project"
-reason = "The renderer behind ms4:deck, bound to this project's slides and members (A.389)"
-
-[[capabilities]]
 id = "script:scripts/ms4_execute.py"
 class = "project"
 reason = "Milestone 4's main notebook, run in a fresh kernel on verified MovieLens 1M as ms3:execute runs Milestone 3 (A.387)"
-
-[[capabilities]]
-id = "task:ms4:deck"
-class = "project"
-reason = "Renders this project's Milestone 4 video deck from its own run (A.389)"
 
 [[capabilities]]
 id = "task:ms4:execute"
@@ -594,3 +584,23 @@ reason = "a sibling's FAS pins are generated from its own flake.lock and checked
 id = "task:sibling:trust"
 class = "generic"
 reason = "an edited sibling config is shown against its commit and trusted only at the digest its reviewer names (A.211)"
+
+[[capabilities]]
+id = "task:ms4:report"
+class = "project"
+reason = "Renders this project's Milestone 4 final report from its own run (A.388)"
+
+[[capabilities]]
+id = "script:scripts/ms4_report.py"
+class = "project"
+reason = "The renderer behind ms4:report, bound to this project's report template (A.388)"
+
+[[capabilities]]
+id = "script:scripts/ms4_deck.py"
+class = "project"
+reason = "The renderer behind ms4:deck, bound to this project's slides and members (A.389)"
+
+[[capabilities]]
+id = "task:ms4:deck"
+class = "project"
+reason = "Renders this project's Milestone 4 video deck from its own run (A.389)"

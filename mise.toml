@@ -562,6 +562,11 @@ description = "Render the Milestone 3 slides as one numbered PDF from an ms3:exe
 usage = 'arg "<run>" help="The folder ms3:execute saved its results.json and figures/ into"; arg "<out>" help="Where milestone3-slides.pdf is written"'
 run = 'uv run --no-sync python scripts/ms3_slides.py "${usage_run?}" "${usage_out?}"'
 
+[tasks."ms4:report"]
+description = "Render the Milestone 4 final report to PDF from one run, every number read from it"
+usage = "arg \"<run>\" help=\"A run directory holding results.json, as ms4:execute writes it\"\narg \"<out>\" help=\"The directory the report is written into\""
+run = 'uv run --no-sync python scripts/ms4_report.py "${usage_run?}" "${usage_out?}"'
+
 [tasks."model:fit"]
 description = "Fit the declared baseline from committed code on the verified data, record and admit it"
 run = "uv run --no-sync python scripts/model_run.py"
