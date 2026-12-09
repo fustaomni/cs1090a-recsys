@@ -1510,7 +1510,7 @@
  
  [[problems]]
  code = "ERR_TEMPLATE_UNPINNED"
-@@ -1086,151 +798,351 @@
+@@ -1086,151 +798,376 @@
  severity = "error"
  
  [[problems]]
@@ -2004,6 +2004,31 @@
 +[[problems]]
 +code = "ERR_HISTORY_PUBLISH_REF_UNCOVERED"
 +title = "Every branch and tag origin holds is in the mirror"
++severity = "error"
++
++[[problems]]
++code = "ERR_ACCEPTANCE_BEHAVIOUR_CLAIM"
++title = "No claim that a recommendation changed user behaviour"
++severity = "error"
++
++[[problems]]
++code = "ERR_ACCEPTANCE_INPUT_MISSING"
++title = "The acceptance evidence is supplied, never assumed"
++severity = "error"
++
++[[problems]]
++code = "ERR_ACCEPTANCE_LEAKING"
++title = "A leaking split supports no conclusion"
++severity = "error"
++
++[[problems]]
++code = "ERR_ACCEPTANCE_PROTOCOL_UNDECLARED"
++title = "Evidence is built under the declared protocol"
++severity = "error"
++
++[[problems]]
++code = "ERR_ACCEPTANCE_UNREPRODUCED"
++title = "Only reproduced evidence supports a conclusion"
 +severity = "error"
 +
 +[[problems]]

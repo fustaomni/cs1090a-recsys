@@ -815,9 +815,9 @@ sha256 = "ef7be5b261ea880e63a6e94ed7b93c5f1839e401fb9c3e4f2508b370561bdb7a"
 
 [[adapted]]
 path = "contracts/problems.toml"
-reason = "history:publish's ERR_HISTORY_PUBLISH_REF_UNCOVERED, registered by problems:register (A.368); ERR_TRAILER_UNLISTED, registered by problems:register (A.386)"
+reason = "history:publish's ERR_HISTORY_PUBLISH_REF_UNCOVERED, registered by problems:register (A.368); the five ERR_ACCEPTANCE codes, registered by problems:register (A.285); ERR_TRAILER_UNLISTED, registered by problems:register (A.386)"
 patch = "contracts/vendor-patches/contracts/problems.toml.patch"
-sha256 = "b9f84a6c7707dc82212b74ff9e9beb6e8aa3f51b16a49c118100af6001bbff75"
+sha256 = "a7eb5dd8aec89ef0fbd3a2966597bd35d098face82bca898c241de19b78a880e"
 
 [[files]]
 path = "scripts/check_repo_hygiene.py"
