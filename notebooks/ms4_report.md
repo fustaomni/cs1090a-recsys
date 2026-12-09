@@ -5,7 +5,7 @@ CS1090A · Milestone 4 Final Report · Group 34 · Thanh Phong Le and Sandra Pal
 ## Background and Motivation
 
 Recommender systems decide much of what people watch, read and buy. A streaming service that can
-predict how much a viewer will like a film it has never shown them can rank its catalogue for that
+predict how much a viewer will like a movie it has never shown them can rank its catalogue for that
 person, and a small gain in accuracy compounds across millions of recommendations every day. The
 rating-prediction problem behind those rankings is also one of the cleanest testbeds in applied
 machine learning: the data are explicit, the target is a number on a fixed scale, and every
@@ -216,7 +216,7 @@ results make that gap visible rather than hiding it in an average, which is the 
 fixing it.
 
 The movie side carries its own risk. Shrinking sparse movies towards the global mean is
-statistically sound, but it also means that films with few ratings are predicted as unremarkable
+statistically sound, but it also means that movies with few ratings are predicted as unremarkable
 and may be recommended less. Any deployment of models like ours should monitor exposure by
 popularity as well as accuracy. MovieLens users also shared demographic data; we did not use it for
 prediction, and any future use of it would need care to avoid encoding sensitive attributes into
