@@ -2776,8 +2776,8 @@ done_when = [
 id = "A.230"
 title = "Model 13, the crossed random-effects bias model, is fitted at scale on the training window only and proven before it is used: the grouping structure is checked first, user and movie counts, ratings per group and both factors crossing, and refused below a declared minimum; on synthetic ratings with known variance components it recovers them within a declared tolerance over at least twenty seeds; convergence is checked apart from singularity, by agreement of the log-likelihood across optimizers, and a fit that does not converge is refused; a singular fit is reported as an identifiability failure; crossed effects are never fitted as nested; and a cold user or movie is predicted at the fixed effects as its stated limitation"
 thread = "A"
-depends_on = ["A.223", "A.225"]
-because = { "A.223" = "the model's declared estimand, inputs and assumptions", "A.225" = "the cleaned table and temporal split it is fitted on" }
+depends_on = ["A.284", "A.225"]
+because = { "A.284" = "the research policy, fixed before any result, declares the split, baselines, metrics and primary test the model is fitted and judged under", "A.225" = "the cleaned table and temporal split it is fitted on" }
 branch = "feature/model-crossed-effects"
 done_when = [
   { kind = "proof", test = "tests/test_model_crossed_effects.py::test_a_grouping_below_its_declared_minimum_is_refused" },
@@ -2791,8 +2791,8 @@ done_when = [
 id = "A.231"
 title = "Model 14, ordinal regression, is a sensitivity rung whose assumption is checked rather than assumed: it recovers known thresholds on synthetic ordinal data, the proportional-odds assumption is tested per predictor with its graphical check beside the test, a violation by some predictors falls back to partial proportional odds, and its expected rating is scored by the same RMSE and MAE as every other model"
 thread = "A"
-depends_on = ["A.223", "A.225"]
-because = { "A.223" = "the model's declared estimand and assumptions", "A.225" = "the cleaned table and split it is fitted on" }
+depends_on = ["A.284", "A.225"]
+because = { "A.284" = "the research policy, fixed before any result, declares the metrics the expected rating is scored by", "A.225" = "the cleaned table and split it is fitted on" }
 branch = "feature/model-ordinal"
 done_when = [
   { kind = "proof", test = "tests/test_model_ordinal.py::test_known_thresholds_are_recovered_on_synthetic_data" },
@@ -2804,8 +2804,8 @@ done_when = [
 id = "A.232"
 title = "Elastic net, inside the ridge and lasso rung, standardises and tunes inside each time-ordered fold only: a mutant that fits the scaler or the penalty on all the data is caught, and its selection stability across folds is reported beside ridge and lasso"
 thread = "A"
-depends_on = ["A.223", "A.225"]
-because = { "A.223" = "the rung's declared assumptions", "A.225" = "the time-ordered folds it is tuned in" }
+depends_on = ["A.284", "A.225"]
+because = { "A.284" = "the research policy, fixed before any result, declares the tuning budget the rung is tuned within", "A.225" = "the time-ordered folds it is tuned in" }
 branch = "feature/model-elastic-net"
 done_when = [
   { kind = "proof", test = "tests/test_model_elastic_net.py::test_scaling_and_tuning_see_only_their_fold" },
@@ -2815,8 +2815,8 @@ done_when = [
 id = "A.233"
 title = "Technique 11, the prediction-interval coverage audit, declares its target coverage levels and its interval methods, bootstrap, Bayesian posterior predictive and split conformal, before any evaluation, then reports each method's empirical coverage on the temporal test set, clustered by user, as a curve across nominal levels and stratified by user activity: on synthetic data with known coverage it recovers that coverage, and the dependence between a user's ratings is stated as its limitation"
 thread = "A"
-depends_on = ["A.223", "A.225"]
-because = { "A.223" = "the technique's declared estimand and unit", "A.225" = "the temporal test set it audits" }
+depends_on = ["A.284", "A.225"]
+because = { "A.284" = "the research policy, fixed before any result, declares the split whose test window the audit reads", "A.225" = "the temporal test set it audits" }
 branch = "feature/technique-coverage-audit"
 done_when = [
   { kind = "proof", test = "tests/test_coverage_audit.py::test_targets_and_methods_declared_after_evaluation_are_refused" },
@@ -2828,8 +2828,8 @@ done_when = [
 id = "A.234"
 title = "Technique 12, the sign-flip permutation test, flips the sign of each user's mean loss difference, never an individual rating: on synthetic correlated ratings under the null it holds its nominal Type I error while rating-level flipping does not, and the symmetry of the per-user differences is reported beside the p-value"
 thread = "A"
-depends_on = ["A.223", "A.225"]
-because = { "A.223" = "the technique's declared unit, the user", "A.225" = "the per-user losses it tests" }
+depends_on = ["A.284", "A.225"]
+because = { "A.284" = "the research policy, fixed before any result, declares the pre-registered primary test this technique runs", "A.225" = "the per-user losses it tests" }
 branch = "feature/technique-sign-flip"
 done_when = [
   { kind = "proof", test = "tests/test_sign_flip.py::test_user_level_flipping_holds_its_nominal_type_one_error" },
@@ -2840,8 +2840,8 @@ done_when = [
 id = "A.243"
 title = "The Phase 12 calibration diagnostic is proven before it is used: each model's point predictions are regressed on the observed ratings, reporting the calibration slope and intercept with their joint test, calibration-in-the-large and a decile plot of predicted against observed means, stratified by user activity so a cold-user miscalibration cannot hide in the pooled figure, and a deliberately miscalibrated synthetic model is flagged"
 thread = "A"
-depends_on = ["A.223", "A.225"]
-because = { "A.223" = "the declared diagnostic and its unit", "A.225" = "the temporal test set it is computed on" }
+depends_on = ["A.284", "A.225"]
+because = { "A.284" = "the research policy, fixed before any result, declares the metrics and split the diagnostic is computed under", "A.225" = "the temporal test set it is computed on" }
 branch = "feature/diagnostic-calibration"
 done_when = [
   { kind = "proof", test = "tests/test_calibration.py::test_a_miscalibrated_synthetic_model_is_flagged" },
