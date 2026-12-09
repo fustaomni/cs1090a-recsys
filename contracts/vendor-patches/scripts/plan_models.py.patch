@@ -1,0 +1,18 @@
+--- a/scripts/plan_models.py
++++ b/scripts/plan_models.py
+@@ -282,6 +282,7 @@
+     # GitHub writes merges; the pull request's own commits carry the steps.
+     merge: bool
+     steps: tuple[str, ...]
++    keys: tuple[str, ...] = ()
+ 
+ 
+ class BranchCommits(_Strict):
+@@ -294,6 +295,7 @@
+     commits: tuple[CommitSteps, ...]
+     issued: tuple[str, ...]
+     retired: tuple[str, ...]
++    allowed: tuple[str, ...] = ()
+ 
+ 
+ # --- requirement-matrix/v1 -------------------------------------------------------
