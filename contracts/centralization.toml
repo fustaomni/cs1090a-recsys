@@ -346,11 +346,6 @@ class = "project"
 reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the verified MovieLens 1M and saved with its figures (A.371)"
 
 [[capabilities]]
-id = "task:ms4:report"
-class = "project"
-reason = "Renders this project's Milestone 4 final report from its own run (A.388)"
-
-[[capabilities]]
 id = "task:ms3:slides"
 class = "project"
 reason = "this recommender Milestone 3 slides, rendered as one numbered PDF from a notebook run (A.372)"
@@ -471,11 +466,6 @@ class = "project"
 reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the verified MovieLens 1M and saved with its figures (A.371)"
 
 [[capabilities]]
-id = "script:scripts/ms4_report.py"
-class = "project"
-reason = "The renderer behind ms4:report, bound to this project's report template (A.388)"
-
-[[capabilities]]
 id = "script:scripts/ms3_slides.py"
 class = "project"
 reason = "this recommender Milestone 3 slides, rendered as one numbered PDF from a notebook run (A.372)"
@@ -594,3 +584,23 @@ reason = "a sibling's FAS pins are generated from its own flake.lock and checked
 id = "task:sibling:trust"
 class = "generic"
 reason = "an edited sibling config is shown against its commit and trusted only at the digest its reviewer names (A.211)"
+
+[[capabilities]]
+id = "task:ms4:report"
+class = "project"
+reason = "Renders this project's Milestone 4 final report from its own run (A.388)"
+
+[[capabilities]]
+id = "script:scripts/ms4_report.py"
+class = "project"
+reason = "The renderer behind ms4:report, bound to this project's report template (A.388)"
+
+[[capabilities]]
+id = "script:scripts/ms4_deck.py"
+class = "project"
+reason = "The renderer behind ms4:deck, bound to this project's slides and members (A.389)"
+
+[[capabilities]]
+id = "task:ms4:deck"
+class = "project"
+reason = "Renders this project's Milestone 4 video deck from its own run (A.389)"
