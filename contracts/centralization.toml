@@ -346,6 +346,11 @@ class = "project"
 reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the verified MovieLens 1M and saved with its figures (A.371)"
 
 [[capabilities]]
+id = "task:ms4:report"
+class = "project"
+reason = "Renders this project's Milestone 4 final report from its own run (A.388)"
+
+[[capabilities]]
 id = "task:ms3:slides"
 class = "project"
 reason = "this recommender Milestone 3 slides, rendered as one numbered PDF from a notebook run (A.372)"
@@ -464,6 +469,11 @@ reason = "this recommender Milestone 3 exploration, ridge bias baseline and per-
 id = "script:scripts/ms3_execute.py"
 class = "project"
 reason = "this recommender Milestone 3 notebook, run in a fresh kernel on the verified MovieLens 1M and saved with its figures (A.371)"
+
+[[capabilities]]
+id = "script:scripts/ms4_report.py"
+class = "project"
+reason = "The renderer behind ms4:report, bound to this project's report template (A.388)"
 
 [[capabilities]]
 id = "script:scripts/ms3_slides.py"
