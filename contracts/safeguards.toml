@@ -1633,6 +1633,33 @@ mutant = "\tfalse\n"
 proof = "tests/test_acceptance_gate.py::test_a_claim_of_changed_user_behaviour_is_refused"
 
 [[safeguards]]
+id = "REGISTRY_MERGE.INPUT_MISSING"
+engine = "registry_merge"
+guard = "ERR_REGISTRY_MERGE_INPUT_MISSING"
+path = "policies/merge/registry/registry.rego"
+anchor = "\tnot input.registry_merge\n"
+mutant = "\tfalse\n"
+proof = "tests/test_registry_union_merge.py::test_an_absent_registry_merge_input_is_refused"
+
+[[safeguards]]
+id = "REGISTRY_MERGE.BASE_REWRITTEN"
+engine = "registry_merge"
+guard = "ERR_REGISTRY_MERGE_BASE_REWRITTEN"
+path = "policies/merge/registry/registry.rego"
+anchor = "\tkept != merge.base\n"
+mutant = "\tfalse\n"
+proof = "tests/test_registry_union_merge.py::test_a_rewritten_base_entry_is_refused"
+
+[[safeguards]]
+id = "REGISTRY_MERGE.HEAD_DIVERGED"
+engine = "registry_merge"
+guard = "ERR_REGISTRY_MERGE_HEAD_DIVERGED"
+path = "policies/merge/registry/registry.rego"
+anchor = "\tmerge.head_diverged == true\n"
+mutant = "\tfalse\n"
+proof = "tests/test_registry_union_merge.py::test_diverged_headers_are_refused"
+
+[[safeguards]]
 id = "SIGN_FLIP.INPUT_MISSING"
 engine = "sign_flip_gate"
 guard = "ERR_SIGN_FLIP_INPUT_MISSING"

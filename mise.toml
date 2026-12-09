@@ -134,6 +134,10 @@ fi
 
 uv sync --locked
 lefthook install
+# THE REGISTRY MERGE DRIVER (A.391): .gitattributes names merge=registry, but a driver lives in
+# git config, which is not version controlled, so setup installs it as it installs the hooks.
+git config merge.registry.name "append-only registry merge (A.391)"
+git config merge.registry.driver "uv run --no-sync python scripts/registry_merge.py %O %A %B"
 
 echo
 echo "setup complete. hooks active:"
@@ -542,6 +546,11 @@ run = 'uv run --no-sync python scripts/notebook_compose.py "${usage_spec?}" "${u
 description = "Run the Milestone 3 notebook in a fresh kernel on verified MovieLens 1M and save it with its figures"
 usage = 'arg "<data>" help="The ml-1m folder data:fetch verified and published"; arg "<out>" help="Where the executed notebook, results.json and figures/ are saved"'
 run = 'uv run --no-sync python scripts/ms3_execute.py "${usage_data?}" "${usage_out?}"'
+
+[tasks."ms4:execute"]
+description = "Run the Milestone 4 main notebook in a fresh kernel on verified MovieLens 1M and save it with its outputs"
+usage = 'arg "<data>" help="The ml-1m folder data:fetch verified and published"; arg "<out>" help="Where the executed notebook and results.json are saved"'
+run = 'uv run --no-sync python scripts/ms4_execute.py "${usage_data?}" "${usage_out?}"'
 
 [tasks."ms3:slides"]
 description = "Render the Milestone 3 slides as one numbered PDF from an ms3:execute run"
