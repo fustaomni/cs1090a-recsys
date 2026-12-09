@@ -4526,3 +4526,43 @@ done_when = [
   { kind = "proof", test = "tests/test_ms3_slides.py::test_the_second_half_is_a_results_slide_and_a_plan_slide" },
   { kind = "proof", test = "tests/test_ms3_slides.py::test_no_chart_is_hidden_behind_a_card" },
 ]
+[[steps]]
+id = "A.387"
+title = "The Milestone 4 main notebook, notebooks/cs1090a_ms4_main_group34.ipynb, is composed after the whole Milestone 3 notebook and runs end to end by ms4:execute under Restart and Run All: it opens with the Canvas group 34 and its members, Thanh Phong Le and Sandra Palomo, a table of contents and markdown headings, reads every input by a relative path, states its dependencies, and gains each model or technique as a section the moment its step merges, so a submittable notebook exists at every merge"
+thread = "A"
+depends_on = ["A.383", "A.380"]
+branch = "feature/ms4-notebook"
+done_when = [
+  { kind = "task", name = "ms4:execute" },
+  { kind = "proof", test = "tests/test_ms4_notebook.py::test_the_notebook_opens_with_group_34_and_its_members" },
+  { kind = "proof", test = "tests/test_ms4_notebook.py::test_milestone_3_is_appended_whole_and_unchanged" },
+  { kind = "proof", test = "tests/test_ms4_notebook.py::test_every_path_the_notebook_reads_is_relative" },
+  { kind = "proof", test = "tests/test_ms4_notebook.py::test_the_notebook_runs_top_to_bottom_in_a_fresh_kernel" },
+]
+because = { "A.383" = "the Milestone 3 notebook, which already carries Milestone 2 whole, that this one appends to", "A.380" = "notebook:pdf, which prints the executed notebook" }
+[[steps]]
+id = "A.388"
+title = "The Milestone 4 final report is rendered to PDF from the run by ms4:report, never typed: Background and Motivation, Problem Statement, Data and EDA, Methods and Models, Results and Interpretation against the Milestone 3 baseline, Conclusions and Discussion, Broader Impact, References and the use of AI, in that order and within 2000 to 2500 words, every number bound to the run that produced it, and re-rendered whenever a model or technique merges"
+thread = "A"
+depends_on = ["A.387"]
+branch = "feature/ms4-report"
+done_when = [
+  { kind = "task", name = "ms4:report" },
+  { kind = "proof", test = "tests/test_ms4_report.py::test_the_sections_are_present_in_the_required_order" },
+  { kind = "proof", test = "tests/test_ms4_report.py::test_the_body_is_between_2000_and_2500_words" },
+  { kind = "proof", test = "tests/test_ms4_report.py::test_every_number_in_the_report_is_read_from_the_run" },
+]
+because = { "A.387" = "the notebook run whose recorded results the report reads" }
+[[steps]]
+id = "A.389"
+title = "The Milestone 4 video deck, CS1090A_Group34_MS4_Video_Deck_Challenger.pptx, is rendered from the run by ms4:deck for a talk of at most six minutes with every member presenting: each slide's numbers are read from the run, the members are the Canvas group's, and the deck is re-rendered whenever a model or technique merges"
+thread = "A"
+depends_on = ["A.387"]
+branch = "feature/ms4-deck"
+done_when = [
+  { kind = "task", name = "ms4:deck" },
+  { kind = "proof", test = "tests/test_ms4_deck.py::test_every_member_presents_a_slide" },
+  { kind = "proof", test = "tests/test_ms4_deck.py::test_every_number_on_a_slide_is_read_from_the_run" },
+  { kind = "proof", test = "tests/test_ms4_deck.py::test_the_deck_fits_a_six_minute_talk" },
+]
+because = { "A.387" = "the notebook run whose recorded results the deck reads" }
