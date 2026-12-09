@@ -1178,6 +1178,16 @@ title = "Signs are flipped per user, never per rating"
 severity = "error"
 
 [[problems]]
+code = "ERR_CALIBRATION_INPUT_MISSING"
+title = "The calibration evidence must be supplied"
+severity = "error"
+
+[[problems]]
+code = "ERR_CALIBRATION_MISCALIBRATED"
+title = "Predictions are calibrated, pooled and in every activity stratum"
+severity = "error"
+
+[[problems]]
 code = "ERR_REGISTRY_MERGE_BASE_REWRITTEN"
 title = "Both sides keep every base entry, unchanged and in order"
 severity = "error"

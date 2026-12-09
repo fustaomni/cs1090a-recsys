@@ -1510,7 +1510,7 @@
  
  [[problems]]
  code = "ERR_TEMPLATE_UNPINNED"
-@@ -1086,151 +798,396 @@
+@@ -1086,151 +798,406 @@
  severity = "error"
  
  [[problems]]
@@ -2039,6 +2039,16 @@
 +[[problems]]
 +code = "ERR_SIGN_FLIP_RATING_LEVEL"
 +title = "Signs are flipped per user, never per rating"
++severity = "error"
++
++[[problems]]
++code = "ERR_CALIBRATION_INPUT_MISSING"
++title = "The calibration evidence must be supplied"
++severity = "error"
++
++[[problems]]
++code = "ERR_CALIBRATION_MISCALIBRATED"
++title = "Predictions are calibrated, pooled and in every activity stratum"
 +severity = "error"
 +
 +[[problems]]
