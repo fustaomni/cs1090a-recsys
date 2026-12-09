@@ -1606,6 +1606,15 @@ mutant = "\tfalse\n"
 proof = "tests/test_plan_trailers.py::test_a_retired_step_is_denied"
 
 [[safeguards]]
+id = "TRAILER.UNLISTED"
+engine = "plan:trailers"
+guard = "ERR_TRAILER_UNLISTED"
+path = "policies/plan/trailers.rego"
+anchor = "\tnot lower(key) in allowed_trailer_keys\n"
+mutant = "\tfalse\n"
+proof = "tests/test_commit_trailers.py::test_the_policy_denies_a_message_with_an_unlisted_trailer"
+
+[[safeguards]]
 id = "DEPS.LOCK_STALE"
 engine = "deps:add"
 guard = "ERR_DEPS_LOCK_STALE"

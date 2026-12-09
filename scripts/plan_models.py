@@ -282,6 +282,7 @@ class CommitSteps(_Strict):
     # GitHub writes merges; the pull request's own commits carry the steps.
     merge: bool
     steps: tuple[str, ...]
+    keys: tuple[str, ...] = ()
 
 
 class BranchCommits(_Strict):
@@ -294,6 +295,7 @@ class BranchCommits(_Strict):
     commits: tuple[CommitSteps, ...]
     issued: tuple[str, ...]
     retired: tuple[str, ...]
+    allowed: tuple[str, ...] = ()
 
 
 # --- requirement-matrix/v1 -------------------------------------------------------

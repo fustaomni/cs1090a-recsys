@@ -39,6 +39,12 @@ sha256 = "305c1f65cc9d29d33276d016a20e5cdc2c91a73394498c6a6c48a0b8a74341f1"
 path = "policies/plan/trailers.rego"
 sha256 = "ab4604edd6b7402879eb4770c3832cd78d8d9ff739c8d4f0c97a7caa4741e050"
 
+[[adapted]]
+path = "policies/plan/trailers.rego"
+reason = "A.386: every trailer key is checked against contracts/commit-trailers.toml (ERR_TRAILER_UNLISTED)"
+patch = "contracts/vendor-patches/policies/plan/trailers.rego.patch"
+sha256 = "f529243fd94fd41037c165e1bfd44c8c0c1be5c157daa6c9cbe0180c5d10ccea"
+
 [[files]]
 path = "policies/runs/ledger/ledger.rego"
 sha256 = "1bc0b991736265df060b99a8bda427378ba607c5a196232110b0236a74cfd0bf"
@@ -115,6 +121,12 @@ sha256 = "bbe1e4855b0f3c6e5cfb62dfcad6211e556e9bb99bc95ef0272f5590afe3587f"
 path = "scripts/plan_models.py"
 sha256 = "a53f91653995ee5f2764f56fb26b857e415dd60a10d6c7d25d33aa608fcf280d"
 
+[[adapted]]
+path = "scripts/plan_models.py"
+reason = "A.386: CommitSteps carries each commit's trailer keys and BranchCommits the allowed keys"
+patch = "contracts/vendor-patches/scripts/plan_models.py.patch"
+sha256 = "afe14505c6972c1c5a66e4e6e5d11dff1a222f78936a1d753c6067766637b755"
+
 [[files]]
 path = "scripts/plan_render.py"
 sha256 = "31131d946ecc767a6f0509e85d561165e1cedea9b336b744c63683126ecee37f"
@@ -130,6 +142,12 @@ sha256 = "6233e34ee00cebc086b3371946c2a07533bb222062d627a3180495442368dae2"
 [[files]]
 path = "scripts/plan_trailers.py"
 sha256 = "432d60725191c7e7405e2aad31692e3234b117fbfbcf9bf84a23d119426f8bfe"
+
+[[adapted]]
+path = "scripts/plan_trailers.py"
+reason = "A.386: trailer keys are read from each commit and checked against contracts/commit-trailers.toml"
+patch = "contracts/vendor-patches/scripts/plan_trailers.py.patch"
+sha256 = "58a9e24da25d135ee3a6f03cb5995d7f8112cd2b882528b47d0c3f7915b73e0a"
 
 [[files]]
 path = "scripts/pr_logs.py"
@@ -797,9 +815,9 @@ sha256 = "ef7be5b261ea880e63a6e94ed7b93c5f1839e401fb9c3e4f2508b370561bdb7a"
 
 [[adapted]]
 path = "contracts/problems.toml"
-reason = "history:publish's ERR_HISTORY_PUBLISH_REF_UNCOVERED, registered by problems:register (A.368)"
+reason = "history:publish's ERR_HISTORY_PUBLISH_REF_UNCOVERED, registered by problems:register (A.368); ERR_TRAILER_UNLISTED, registered by problems:register (A.386)"
 patch = "contracts/vendor-patches/contracts/problems.toml.patch"
-sha256 = "e9ca881f346f25459a994807cb867046bd591a36529003031f1b2aa3fa93c93a"
+sha256 = "b9f84a6c7707dc82212b74ff9e9beb6e8aa3f51b16a49c118100af6001bbff75"
 
 [[files]]
 path = "scripts/check_repo_hygiene.py"

@@ -1510,7 +1510,7 @@
  
  [[problems]]
  code = "ERR_TEMPLATE_UNPINNED"
-@@ -1086,151 +798,346 @@
+@@ -1086,151 +798,351 @@
  severity = "error"
  
  [[problems]]
@@ -2004,4 +2004,9 @@
 +[[problems]]
 +code = "ERR_HISTORY_PUBLISH_REF_UNCOVERED"
 +title = "Every branch and tag origin holds is in the mirror"
++severity = "error"
++
++[[problems]]
++code = "ERR_TRAILER_UNLISTED"
++title = "Every trailer key is allowed"
 +severity = "error"

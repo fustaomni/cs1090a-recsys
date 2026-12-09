@@ -1,0 +1,5 @@
+# contracts/commit-trailers.toml
+# A.386: the only trailer keys a commit may carry. plan:trailers refuses any other key, at the
+# commit-msg hook for a message not yet saved and over the branch's commits in CI.
+contract = "commit-trailers/v1"
+allowed = ["Plan-Step"]
