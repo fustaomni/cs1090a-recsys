@@ -1570,6 +1570,69 @@ mutant = "\tfalse\n"
 proof = "tests/test_plan_status.py::test_a_step_done_before_its_dependency_is_denied"
 
 [[safeguards]]
+id = "ACCEPTANCE.INPUT_MISSING"
+engine = "acceptance_gate"
+guard = "ERR_ACCEPTANCE_INPUT_MISSING"
+path = "policies/research/acceptance/acceptance.rego"
+anchor = "\tnot input.acceptance\n"
+mutant = "\tfalse\n"
+proof = "tests/test_acceptance_gate.py::test_an_absent_input_is_refused"
+
+[[safeguards]]
+id = "ACCEPTANCE.LEAKING"
+engine = "acceptance_gate"
+guard = "ERR_ACCEPTANCE_LEAKING"
+path = "policies/research/acceptance/acceptance.rego"
+anchor = "\tevidence.leaking\n"
+mutant = "\tfalse\n"
+proof = "tests/test_acceptance_gate.py::test_a_leaking_comparison_is_refused_not_judged"
+
+[[safeguards]]
+id = "ACCEPTANCE.UNREPRODUCED"
+engine = "acceptance_gate"
+guard = "ERR_ACCEPTANCE_UNREPRODUCED"
+path = "policies/research/acceptance/acceptance.rego"
+anchor = "\tnot evidence.reproduced\n"
+mutant = "\tfalse\n"
+proof = "tests/test_acceptance_gate.py::test_a_model_without_reproduced_evidence_supports_no_conclusion"
+
+[[safeguards]]
+id = "ACCEPTANCE.PROTOCOL_UNDECLARED"
+engine = "acceptance_gate"
+guard = "ERR_ACCEPTANCE_PROTOCOL_UNDECLARED"
+path = "policies/research/acceptance/acceptance.rego"
+anchor = "\tevidence.protocol_digest != evidence.declared_protocol_digest\n"
+mutant = "\tfalse\n"
+proof = "tests/test_acceptance_gate.py::test_evidence_under_another_protocol_is_refused"
+
+[[safeguards]]
+id = "ACCEPTANCE.BEHAVIOUR_CLAIM"
+engine = "acceptance_gate"
+guard = "ERR_ACCEPTANCE_BEHAVIOUR_CLAIM"
+path = "policies/research/acceptance/acceptance.rego"
+anchor = "\tevidence.claims_behaviour_change\n"
+mutant = "\tfalse\n"
+proof = "tests/test_acceptance_gate.py::test_a_claim_of_changed_user_behaviour_is_refused"
+
+[[safeguards]]
+id = "SIGN_FLIP.INPUT_MISSING"
+engine = "sign_flip_gate"
+guard = "ERR_SIGN_FLIP_INPUT_MISSING"
+path = "policies/research/sign_flip/sign_flip.rego"
+anchor = "\tnot input.sign_flip\n"
+mutant = "\tfalse\n"
+proof = "tests/test_sign_flip.py::test_an_absent_sign_flip_input_is_refused"
+
+[[safeguards]]
+id = "SIGN_FLIP.RATING_LEVEL"
+engine = "sign_flip_gate"
+guard = "ERR_SIGN_FLIP_RATING_LEVEL"
+path = "policies/research/sign_flip/sign_flip.rego"
+anchor = "\tevidence.unit != \"user\"\n"
+mutant = "\tfalse\n"
+proof = "tests/test_sign_flip.py::test_rating_level_flipping_is_refused"
+
+[[safeguards]]
 id = "TRAILER.UNOBSERVED"
 engine = "plan:trailers"
 guard = "ERR_TRAILER_UNOBSERVED"

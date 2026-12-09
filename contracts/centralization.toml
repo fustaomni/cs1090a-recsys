@@ -376,6 +376,21 @@ class = "project"
 reason = "this recommender's offline evaluation evidence record, evaluation-evidence/v1 (A.283)"
 
 [[capabilities]]
+id = "script:scripts/acceptance_gate.py"
+class = "project"
+reason = "this study's acceptance gate: three-sided verdicts on comparison evidence against its pre-registered practical threshold (A.285)"
+
+[[capabilities]]
+id = "script:scripts/sign_flip.py"
+class = "project"
+reason = "this study's technique 12: the user-level sign-flip permutation test with its symmetry check (A.234)"
+
+[[capabilities]]
+id = "script:scripts/sign_flip_gate.py"
+class = "project"
+reason = "this study's sign-flip gate: a test that flipped ratings rather than whole users is refused (A.234)"
+
+[[capabilities]]
 id = "script:scripts/evaluation_contracts.py"
 class = "project"
 reason = "this study's evaluation policy, comparison evidence and verdict types for its pre-registered MovieLens comparison against the bias baseline (A.302)"
@@ -384,6 +399,11 @@ reason = "this study's evaluation policy, comparison evidence and verdict types 
 id = "script:scripts/evaluation_protocol.py"
 class = "project"
 reason = "this recommender's research policy, evaluation-protocol/v1, whose digest every evidence record names (A.284)"
+
+[[capabilities]]
+id = "script:scripts/statistical_evaluation.py"
+class = "project"
+reason = "this study's user-bootstrap interval, user-level sign-flip test, Holm adjustment and single read of the test window, producing comparison evidence and never a verdict (A.303)"
 
 [[capabilities]]
 id = "script:scripts/point_in_time.py"
