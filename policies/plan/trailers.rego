@@ -69,3 +69,20 @@ deny contains denial if {
 		"message": sprintf("%s names %s, which is retired", [commit.sha, step]),
 	}
 }
+
+allowed_trailer_keys := {lower(key) | some key in input.branch_commits.allowed}
+
+# METADATA
+# title: Every trailer key is allowed
+# description: A key outside contracts/commit-trailers.toml would reach history unreviewed.
+# custom:
+#   code: ERR_TRAILER_UNLISTED
+deny contains denial if {
+	some commit in commits
+	some key in commit.keys
+	not lower(key) in allowed_trailer_keys
+	denial := {
+		"code": rego.metadata.rule().custom.code,
+		"message": sprintf("%s carries the trailer %s, which is not allowed", [commit.sha, key]),
+	}
+}

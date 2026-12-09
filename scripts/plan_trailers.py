@@ -16,9 +16,14 @@ from __future__ import annotations
 
 import json
 import sys
+import tomllib
 from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
 
 from command_outcome import CommandOutcome
+from contract_base import Contract, from_document
 from gitenv import git
 from opa import denials
 from plan_files import load
@@ -28,7 +33,23 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "origin/develop"
 KEY = "Plan-Step"
 FIELD, RECORD = "\x1f", "\x1e"
-FORMAT = f"%H%x1f%P%x1f%s%x1f%(trailers:key={KEY},valueonly=true,separator=%x2C)%x1e"
+TRAILERS = ROOT / "contracts" / "commit-trailers.toml"
+STEPS = f"%(trailers:key={KEY},valueonly=true,separator=%x2C)"
+KEYS = "%(trailers:only=true,unfold=true,keyonly=true,separator=%x2C)"
+FORMAT = f"%H%x1f%P%x1f%s%x1f{STEPS}%x1f{KEYS}%x1e"
+
+
+class CommitTrailers(Contract):
+    """commit-trailers/v1: the only trailer keys a commit may carry (A.386)."""
+
+    contract: Literal["commit-trailers/v1"] = "commit-trailers/v1"
+    allowed: tuple[str, ...] = Field(min_length=1)
+
+
+def allowed_keys(path: Path = TRAILERS) -> tuple[str, ...]:
+    """The trailer keys the contract allows, validated."""
+    document = tomllib.loads(path.read_text(encoding="utf-8"))
+    return from_document(CommitTrailers, document).allowed
 
 
 def _ledger(root: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -49,10 +70,12 @@ def log_commits(root: Path, revision: str) -> tuple[CommitSteps, ...]:
         record = record.strip("\n")
         if not record:
             continue
-        sha, parents, subject, steps = record.split(FIELD)
+        sha, parents, subject, steps, keys = record.split(FIELD)
         named = tuple(step.strip() for step in steps.split(",") if step.strip())
+        carried = tuple(key.strip() for key in keys.split(",") if key.strip())
         merge = len(parents.split()) > 1
-        commits.append(CommitSteps(sha=sha, subject=subject, merge=merge, steps=named))
+        commit = CommitSteps(sha=sha, subject=subject, merge=merge, steps=named, keys=carried)
+        commits.append(commit)
     return tuple(commits)
 
 
@@ -60,7 +83,9 @@ def observe(root: Path = ROOT, base: str = BASE) -> BranchCommits:
     """Every commit on this branch since the base, with the steps it names."""
     issued, retired = _ledger(root)
     commits = log_commits(root, f"{base}..HEAD")
-    return BranchCommits(base=base, commits=commits, issued=issued, retired=retired)
+    return BranchCommits(
+        base=base, commits=commits, issued=issued, retired=retired, allowed=allowed_keys()
+    )
 
 
 def observe_message(root: Path, message: Path) -> BranchCommits:
@@ -69,14 +94,25 @@ def observe_message(root: Path, message: Path) -> BranchCommits:
     if parsed.returncode != 0:
         raise SystemExit(f"git interpret-trailers failed: {parsed.stderr.strip()}")
     steps: list[str] = []
+    keys: list[str] = []
     for line in parsed.stdout.splitlines():
         key, _, value = line.partition(":")
+        if key.strip():
+            keys.append(key.strip())
         if key.strip().lower() == KEY.lower() and value.strip():
             steps.append(value.strip())
     subject = message.read_text(encoding="utf-8").splitlines()[0] if message.stat().st_size else ""
-    commit = CommitSteps(sha="(uncommitted)", subject=subject, merge=False, steps=tuple(steps))
+    commit = CommitSteps(
+        sha="(uncommitted)", subject=subject, merge=False, steps=tuple(steps), keys=tuple(keys)
+    )
     issued, retired = _ledger(root)
-    return BranchCommits(base="(message)", commits=(commit,), issued=issued, retired=retired)
+    return BranchCommits(
+        base="(message)",
+        commits=(commit,),
+        issued=issued,
+        retired=retired,
+        allowed=allowed_keys(),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
