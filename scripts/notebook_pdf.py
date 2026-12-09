@@ -28,20 +28,25 @@ def unexecuted(notebook: nbformat.NotebookNode) -> list[str]:
     ]
 
 
-def export(source: Path, out: Path) -> int:
-    """Write the PDF of an executed notebook to out, or refuse before anything is written."""
+def print_pdf(notebook: nbformat.NotebookNode, name: str, out: Path) -> int:
+    """Print a notebook to out as it stands, judged by its caller, never by this function."""
     from nbconvert.exporters import WebPDFExporter
 
+    exporter = WebPDFExporter(allow_chromium_download=True)
+    body, _ = exporter.from_notebook_node(notebook, resources={"metadata": {"name": name}})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(body)
+    print(f"{out}: {len(body)} bytes, printed from {name}")
+    return 0
+
+
+def export(source: Path, out: Path) -> int:
+    """Write the PDF of an executed notebook to out, or refuse before anything is written."""
     notebook = nbformat.read(source, as_version=4)
     problems = unexecuted(notebook)
     if problems:
         raise SystemExit(f"{source} did not run top to bottom: {problems[0]}")
-    exporter = WebPDFExporter(allow_chromium_download=True)
-    body, _ = exporter.from_notebook_node(notebook, resources={"metadata": {"name": source.stem}})
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(body)
-    print(f"{out}: {len(body)} bytes, printed from {source}")
-    return 0
+    return print_pdf(notebook, source.stem, out)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
