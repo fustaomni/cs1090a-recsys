@@ -386,6 +386,16 @@ class = "project"
 reason = "this study's technique 12: the user-level sign-flip permutation test with its symmetry check (A.234)"
 
 [[capabilities]]
+id = "script:scripts/ms4_execute.py"
+class = "project"
+reason = "Milestone 4's main notebook, run in a fresh kernel on verified MovieLens 1M as ms3:execute runs Milestone 3 (A.387)"
+
+[[capabilities]]
+id = "task:ms4:execute"
+class = "project"
+reason = "runs the Milestone 4 main notebook top to bottom in a fresh kernel and saves it with its outputs (A.387)"
+
+[[capabilities]]
 id = "script:scripts/sign_flip_gate.py"
 class = "project"
 reason = "this study's sign-flip gate: a test that flipped ratings rather than whole users is refused (A.234)"
