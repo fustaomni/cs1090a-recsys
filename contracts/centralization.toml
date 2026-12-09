@@ -381,6 +381,11 @@ class = "project"
 reason = "this study's acceptance gate: three-sided verdicts on comparison evidence against its pre-registered practical threshold (A.285)"
 
 [[capabilities]]
+id = "script:scripts/registry_merge.py"
+class = "project"
+reason = "git's merge driver for the append-only registries: the base in order, then develop's additions, then the branch's (A.391)"
+
+[[capabilities]]
 id = "script:scripts/sign_flip.py"
 class = "project"
 reason = "this study's technique 12: the user-level sign-flip permutation test with its symmetry check (A.234)"
