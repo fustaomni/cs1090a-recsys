@@ -14,6 +14,7 @@ dependencies = [
     "defusedxml==0.7.1",
     "git-filter-repo==2.47.0",
     "pysequoia>=0.1.35",
+    "python-pptx>=1.0.2",
     "securesystemslib[crypto]>=1.5.1",
     "tomlkit>=0.15.1",
     "unidiff==1.0.1",
