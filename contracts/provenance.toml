@@ -797,9 +797,9 @@ sha256 = "ef7be5b261ea880e63a6e94ed7b93c5f1839e401fb9c3e4f2508b370561bdb7a"
 
 [[adapted]]
 path = "contracts/problems.toml"
-reason = "history:publish's ERR_HISTORY_PUBLISH_REF_UNCOVERED, registered by problems:register (A.368); the five ERR_ACCEPTANCE codes, registered by problems:register (A.285)"
+reason = "history:publish's ERR_HISTORY_PUBLISH_REF_UNCOVERED, registered by problems:register (A.368); the five ERR_ACCEPTANCE codes, registered by problems:register (A.285); the two ERR_SIGN_FLIP codes, registered by problems:register (A.234)"
 patch = "contracts/vendor-patches/contracts/problems.toml.patch"
-sha256 = "c7ab350d64a6034fffeb0b7d1635db1160ab714b1cb7d2138030e8143919f87d"
+sha256 = "4bee8575db6e8f66889157e8ed2cd550d7b97f58760985b0d5bfe76d6fcfeb6d"
 
 [[files]]
 path = "scripts/check_repo_hygiene.py"
