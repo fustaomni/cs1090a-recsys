@@ -1633,6 +1633,24 @@ mutant = "\tfalse\n"
 proof = "tests/test_acceptance_gate.py::test_a_claim_of_changed_user_behaviour_is_refused"
 
 [[safeguards]]
+id = "SIGN_FLIP.INPUT_MISSING"
+engine = "sign_flip_gate"
+guard = "ERR_SIGN_FLIP_INPUT_MISSING"
+path = "policies/research/sign_flip/sign_flip.rego"
+anchor = "\tnot input.sign_flip\n"
+mutant = "\tfalse\n"
+proof = "tests/test_sign_flip.py::test_an_absent_sign_flip_input_is_refused"
+
+[[safeguards]]
+id = "SIGN_FLIP.RATING_LEVEL"
+engine = "sign_flip_gate"
+guard = "ERR_SIGN_FLIP_RATING_LEVEL"
+path = "policies/research/sign_flip/sign_flip.rego"
+anchor = "\tevidence.unit != \"user\"\n"
+mutant = "\tfalse\n"
+proof = "tests/test_sign_flip.py::test_rating_level_flipping_is_refused"
+
+[[safeguards]]
 id = "TRAILER.UNOBSERVED"
 engine = "plan:trailers"
 guard = "ERR_TRAILER_UNOBSERVED"
