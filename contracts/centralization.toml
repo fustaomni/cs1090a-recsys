@@ -406,6 +406,16 @@ class = "project"
 reason = "this study's evaluation policy, comparison evidence and verdict types for its pre-registered MovieLens comparison against the bias baseline (A.302)"
 
 [[capabilities]]
+id = "script:scripts/calibration.py"
+class = "project"
+reason = "this study's Phase 12 calibration diagnostic: slope, intercept, joint Wald test and deciles, pooled and by user activity (A.243)"
+
+[[capabilities]]
+id = "script:scripts/calibration_gate.py"
+class = "project"
+reason = "this study's calibration gate: a model whose calibration rejects (1, 0) at the declared level is flagged (A.243)"
+
+[[capabilities]]
 id = "script:scripts/evaluation_protocol.py"
 class = "project"
 reason = "this recommender's research policy, evaluation-protocol/v1, whose digest every evidence record names (A.284)"
