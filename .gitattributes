@@ -1,0 +1,5 @@
+# Append-only registries merge by scripts/registry_merge.py (A.391): the base in order, then
+# develop's additions, then the branch's. Never a file that carries a digest.
+contracts/problems.toml merge=registry
+contracts/safeguards.toml merge=registry
+contracts/centralization.toml merge=registry
