@@ -1510,7 +1510,7 @@
  
  [[problems]]
  code = "ERR_TEMPLATE_UNPINNED"
-@@ -1086,151 +798,371 @@
+@@ -1086,151 +798,381 @@
  severity = "error"
  
  [[problems]]
@@ -2029,4 +2029,14 @@
 +[[problems]]
 +code = "ERR_ACCEPTANCE_UNREPRODUCED"
 +title = "Only reproduced evidence supports a conclusion"
++severity = "error"
++
++[[problems]]
++code = "ERR_CALIBRATION_INPUT_MISSING"
++title = "The calibration evidence must be supplied"
++severity = "error"
++
++[[problems]]
++code = "ERR_CALIBRATION_MISCALIBRATED"
++title = "Predictions are calibrated, pooled and in every activity stratum"
 +severity = "error"

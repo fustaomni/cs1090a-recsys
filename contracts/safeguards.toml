@@ -1570,6 +1570,24 @@ mutant = "\tfalse\n"
 proof = "tests/test_plan_status.py::test_a_step_done_before_its_dependency_is_denied"
 
 [[safeguards]]
+id = "CALIBRATION.INPUT_MISSING"
+engine = "calibration_gate"
+guard = "ERR_CALIBRATION_INPUT_MISSING"
+path = "policies/research/calibration/calibration.rego"
+anchor = "\tnot input.calibration\n"
+mutant = "\tfalse\n"
+proof = "tests/test_calibration.py::test_an_absent_calibration_input_is_refused"
+
+[[safeguards]]
+id = "CALIBRATION.MISCALIBRATED"
+engine = "calibration_gate"
+guard = "ERR_CALIBRATION_MISCALIBRATED"
+path = "policies/research/calibration/calibration.rego"
+anchor = "\tstratum.p_value < check.level\n"
+mutant = "\tfalse\n"
+proof = "tests/test_calibration.py::test_a_miscalibrated_synthetic_model_is_flagged"
+
+[[safeguards]]
 id = "ACCEPTANCE.INPUT_MISSING"
 engine = "acceptance_gate"
 guard = "ERR_ACCEPTANCE_INPUT_MISSING"
