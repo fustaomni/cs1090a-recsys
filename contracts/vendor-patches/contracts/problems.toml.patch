@@ -1510,7 +1510,7 @@
  
  [[problems]]
  code = "ERR_TEMPLATE_UNPINNED"
-@@ -1086,151 +798,381 @@
+@@ -1086,151 +798,396 @@
  severity = "error"
  
  [[problems]]
@@ -2039,4 +2039,19 @@
 +[[problems]]
 +code = "ERR_SIGN_FLIP_RATING_LEVEL"
 +title = "Signs are flipped per user, never per rating"
++severity = "error"
++
++[[problems]]
++code = "ERR_REGISTRY_MERGE_BASE_REWRITTEN"
++title = "Both sides keep every base entry, unchanged and in order"
++severity = "error"
++
++[[problems]]
++code = "ERR_REGISTRY_MERGE_HEAD_DIVERGED"
++title = "The text before the first entry changed on one side at most"
++severity = "error"
++
++[[problems]]
++code = "ERR_REGISTRY_MERGE_INPUT_MISSING"
++title = "The registry-merge evidence must be supplied"
 +severity = "error"

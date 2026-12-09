@@ -134,6 +134,10 @@ fi
 
 uv sync --locked
 lefthook install
+# THE REGISTRY MERGE DRIVER (A.391): .gitattributes names merge=registry, but a driver lives in
+# git config, which is not version controlled, so setup installs it as it installs the hooks.
+git config merge.registry.name "append-only registry merge (A.391)"
+git config merge.registry.driver "uv run --no-sync python scripts/registry_merge.py %O %A %B"
 
 echo
 echo "setup complete. hooks active:"
