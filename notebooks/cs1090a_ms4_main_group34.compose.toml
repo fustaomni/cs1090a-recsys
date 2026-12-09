@@ -1,0 +1,107 @@
+# notebooks/cs1090a_ms4_main_group34.compose.toml
+# The Milestone 4 main notebook as data (A.387): the group and its members, the contents, a setup
+# cell that gives every variable Milestones 2 and 3 read a relative default, then the Milestone 3
+# notebook whole and unchanged, then Milestone 4. notebook:compose turns it into the notebook.
+output = "notebooks/cs1090a_ms4_main_group34.ipynb"
+
+[[parts]]
+prefix = "head"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+# CS1090A Introduction to Data Science
+## Milestone 4: Final Modeling and Deliverables
+### MovieLens 1M: predicting a later star rating from earlier ratings
+
+**Harvard University**<br/>
+**Fall 2026**<br/>
+**Instructors**: Pavlos Protopapas, Kevin Rader, and Chris Gumb<br/>
+**TF mentor**: Sukanya Krishna<br/>
+**Canvas project group 34**: Thanh Phong Le and Sandra Palomo
+
+<hr style="height:2.4pt">
+
+## Table of contents
+
+1. [Setup and dependencies](#setup)
+2. [Milestone 3, appended whole](#milestone-3-appended)
+3. [Milestone 4: final models and techniques](#milestone-4)
+
+Every computation is a pure, tested function in `scripts/`; the notebook only calls them.
+'''
+
+[[parts]]
+prefix = "setup"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="setup"></a>
+## Setup and dependencies
+
+Run this notebook from the `notebooks/` folder of the repository, in the environment
+`uv sync` builds from `uv.lock` (Python, NumPy, pandas, Matplotlib, Pydantic and Jupyter, at the
+locked versions). Every path is relative to the repository. The cell below fetches and verifies
+MovieLens 1M on the first run, and gives every variable the appended milestones read a default,
+so **Restart & Run All** runs top to bottom without any other step.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+import os
+import sys
+from pathlib import Path
+
+# The logic lives in scripts/: each step below is a tested function there.
+sys.path.insert(0, str(Path.cwd().parent / "scripts"))
+
+from run_ledger import default_ledger
+
+TABLES = ("ratings.dat", "users.dat", "movies.dat")
+if "MS2_DATA" not in os.environ:
+    # The folder data:fetch publishes, verified against its reviewed pin before it is used.
+    DATA = default_ledger().parent.parent / "data" / "ml-1m"
+    if not all((DATA / name).is_file() for name in TABLES):
+        import data_fetch
+
+        data_fetch.main()
+    os.environ["MS2_DATA"] = str(DATA)
+    os.environ["MS3_DATA"] = str(DATA)
+RUN = Path("..") / ".artifacts" / "ms4-run"
+RUN.mkdir(parents=True, exist_ok=True)
+os.environ.setdefault("MS2_RESULTS", str(RUN / "ms2-results.json"))
+os.environ.setdefault("MS3_RESULTS", str(RUN / "results.json"))
+'''
+
+[[parts]]
+prefix = "part1"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="milestone-3-appended"></a>
+# Milestone 3, appended whole
+
+The cells from here to Milestone 4 are the Milestone 3 notebook, every cell in its original
+order and unchanged, Milestone 2 included as Milestone 3 included it.
+'''
+
+[[parts]]
+prefix = "ms3"
+notebook = "notebooks/milestone3.ipynb"
+
+[[parts]]
+prefix = "ms4"
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="milestone-4"></a>
+# Milestone 4: final models and techniques
+
+Each model and technique below is added here as it is completed and tested in `scripts/`, so
+this notebook always runs top to bottom on what is finished. Every number in this part is
+filled from the run's own results, never typed.
+'''

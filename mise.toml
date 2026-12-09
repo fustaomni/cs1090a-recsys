@@ -543,6 +543,11 @@ description = "Run the Milestone 3 notebook in a fresh kernel on verified MovieL
 usage = 'arg "<data>" help="The ml-1m folder data:fetch verified and published"; arg "<out>" help="Where the executed notebook, results.json and figures/ are saved"'
 run = 'uv run --no-sync python scripts/ms3_execute.py "${usage_data?}" "${usage_out?}"'
 
+[tasks."ms4:execute"]
+description = "Run the Milestone 4 main notebook in a fresh kernel on verified MovieLens 1M and save it with its outputs"
+usage = 'arg "<data>" help="The ml-1m folder data:fetch verified and published"; arg "<out>" help="Where the executed notebook and results.json are saved"'
+run = 'uv run --no-sync python scripts/ms4_execute.py "${usage_data?}" "${usage_out?}"'
+
 [tasks."ms3:slides"]
 description = "Render the Milestone 3 slides as one numbered PDF from an ms3:execute run"
 usage = 'arg "<run>" help="The folder ms3:execute saved its results.json and figures/ into"; arg "<out>" help="Where milestone3-slides.pdf is written"'
