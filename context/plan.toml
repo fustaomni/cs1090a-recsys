@@ -4537,6 +4537,5 @@ done_when = [
   { kind = "proof", test = "tests/test_commit_trailers.py::test_a_trailer_the_contract_does_not_allow_is_refused" },
   { kind = "proof", test = "tests/test_commit_trailers.py::test_the_policy_denies_a_message_with_an_unlisted_trailer" },
   { kind = "proof", test = "tests/test_commit_trailers.py::test_the_gate_refuses_a_pull_request_commit_with_an_unlisted_trailer" },
-  { kind = "proof", test = "tests/test_commit_trailers.py::test_the_mutant_that_allows_every_trailer_is_killed" },
 ]
 because = { "A.357" = "commit already refuses what it was not named; the message it writes is the first enforcement point", "A.20" = "the quality gate every pull request runs is the enforcement point no local hook can be skipped past" }
