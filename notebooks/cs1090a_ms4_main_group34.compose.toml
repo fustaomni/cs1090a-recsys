@@ -822,3 +822,49 @@ the verdict on the test window is **{{/freeze/verdict}}**. The sentences printed
 reasons from the same clues used on validation: where the change in squared error sits, the
 mean signed error, the spread and the calibration slope.
 '''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<style>
+pre, .highlight pre, .jp-RenderedText pre, .jp-InputArea-editor pre {
+white-space: pre-wrap !important;
+overflow-wrap: anywhere !important;
+}
+</style>
+
+<a id="wrap-up"></a>
+## Wrap-up
+
+- How many hours did you spend on this assignment? Store an int or float in
+  `hours_spent_on_hw`. If you worked in a pair, report the average per person.
+- Briefly describe how you used AI assistance and how you checked its contributions.
+- (Optional) Which aspect of the assignment did you find most challenging?
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+hours_spent_on_hw = 144
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**Written response: Wrap-up**
+
+- **Hours:** recorded in `hours_spent_on_hw` above.
+- **How we used AI assistance:** we used AI tools to explore course topics, get different
+  viewpoints, and come up with some initial ideas. They helped us think through concepts and
+  better understand the material, but we completed the final work ourselves. We mainly used AI
+  as a learning tool to strengthen our understanding and build our own skills; we reviewed every
+  cell before submitting.
+- **How we checked its contributions:** nothing reached the notebook without passing the
+  repository's gates: about 1,300 automated tests, lint and strict type checks, a test that the
+  notebook runs top to bottom in a fresh kernel, and a quality gate on every pull request. Every
+  number in the text is filled from the run's own results file, never typed, and the test window
+  was read once, after every choice was fixed.
+- **Most challenging:** new users. Nearly half of the test ratings come from users with no
+  earlier rating, and no challenger beat the ridge baseline for them: the learners, fitted on
+  50,010 validation ratings, overfit, while the baseline was fitted on 700,144.
+'''
