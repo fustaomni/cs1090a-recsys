@@ -4641,3 +4641,13 @@ branch = "feature/ms4-toc-wrap-up"
 done_when = [
   { kind = "proof", test = "tests/test_ms4_wrapup.py::test_the_contents_list_the_wrap_up" },
 ]
+[[steps]]
+id = "A.402"
+title = "The Milestone 4 Wrap-up asks about this project and its team: hours spent on the project, the average per person for a team, and the most challenging aspect of the project; the notebook is re-run and printed"
+thread = "A"
+depends_on = ["A.401"]
+because = { "A.401" = "the Wrap-up, listed in the contents" }
+branch = "feature/ms4-wrap-up-wording"
+done_when = [
+  { kind = "proof", test = "tests/test_ms4_wrapup.py::test_the_wrap_up_asks_about_the_project" },
+]

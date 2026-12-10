@@ -43,3 +43,10 @@ def test_the_contents_list_the_wrap_up() -> None:
     text = "".join(c["source"] for c in _cells() if c["kind"] == "markdown")
     assert "4. [Wrap-up](#wrap-up)" in text, "the contents do not list the Wrap-up"
     assert '<a id="wrap-up"></a>' in text, "the Wrap-up has no anchor to link to"
+
+
+def test_the_wrap_up_asks_about_the_project() -> None:
+    heading = _cells()[-3]["source"]
+    for phrase in ("spend on this project", "worked in a team", "aspect of the project"):
+        assert phrase in heading, f"the Wrap-up does not say: {phrase}"
+    assert "assignment" not in heading and "pair" not in heading, heading
