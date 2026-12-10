@@ -436,6 +436,11 @@ class = "project"
 reason = "this recommender's point-in-time features, read only from ratings strictly before each target (A.292)"
 
 [[capabilities]]
+id = "script:scripts/ms4_models.py"
+class = "project"
+reason = "this recommender's Milestone 4 model ladder: leakage-safe features, every challenger to the ridge bias baseline, and the clues behind each one's RMSE and MAE (A.398)"
+
+[[capabilities]]
 id = "script:scripts/moe.py"
 class = "project"
 reason = "this recommender's gated mixture of experts: a stable softmax gate, its mixing and per-bucket RMSE (A.345)"
