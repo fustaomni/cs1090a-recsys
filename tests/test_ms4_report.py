@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import tomllib
 from pathlib import Path
 
@@ -64,11 +65,44 @@ def test_the_judged_report_is_printed_without_the_executed_notebook_guard(
         raise AssertionError("the report went through the executed-notebook guard")
 
     monkeypatch.setattr(ms4_report, "judge", _judge)
+    monkeypatch.setattr(ms4_report, "embed_figures", lambda markdown, run, results: markdown)
     monkeypatch.setattr(notebook_pdf, "print_pdf", _print)
     monkeypatch.setattr(notebook_pdf, "export", _export)
     (tmp_path / "results.json").write_text("{}", encoding="utf-8")
     pdf = ms4_report.write(tmp_path, tmp_path / "out")
     assert printed == [("ms4_report", pdf)], printed
+
+
+FIGURE_BYTES = b"\x89PNG\r\n\x1a\nfixture"
+
+
+def test_each_named_figure_is_embedded_from_the_run(tmp_path: Path) -> None:
+    (tmp_path / "figures").mkdir()
+    (tmp_path / "figures" / "model_15_gate_loss.png").write_bytes(FIGURE_BYTES)
+    results = {"figures": [{"name": "model_15_gate_loss", "title": "Gate loss by step"}]}
+    shown = ms4_report.embed_figures("<!-- figure: model_15_gate_loss -->", tmp_path, results)
+    assert base64.b64encode(FIGURE_BYTES).decode("ascii") in shown, "the run's figure is missing"
+    assert "*Figure 1. Gate loss by step.*" in shown, shown[-80:]
+    assert "<!-- figure:" not in shown, "a figure marker was left in the report"
+
+
+def test_a_named_figure_the_run_lacks_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="model_15_rmse_by_bucket"):
+        ms4_report.embed_figures("<!-- figure: model_15_rmse_by_bucket -->", tmp_path, {})
+
+
+def test_the_report_opens_with_the_milestone_header() -> None:
+    opened = ms4_report.with_logo(TEMPLATE)
+    head = opened[: opened.find(f"## {ms4_report.SECTIONS[0]}")]
+    assert head.startswith('<img src="data:image/png;base64,'), head[:60]
+    for line in (
+        "**Canvas project group 34**: Thanh Phong Le and Sandra Palomo",
+        "**Instructors**: Pavlos Protopapas, Kevin Rader, and Chris Gumb",
+        "**TF mentor**: Sukanya Krishna",
+        "### Original research question",
+    ):
+        assert line in head, f"the header lacks {line}"
+    assert "Myra" not in opened, "a member who left is named in the report"
 
 
 def test_ms4_report_runs_the_report_script() -> None:

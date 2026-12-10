@@ -10,6 +10,7 @@ Markdown, as a notebook of one markdown cell, and as a PDF through notebook:pdf.
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import sys
@@ -40,10 +41,23 @@ SECTIONS = (
 LEAST_WORDS = 2000
 MOST_WORDS = 2500
 # THE ONLY DIGITS THE PROSE MAY TYPE ARE IN NAMES, never in a measurement.
-NAMES = ("CS1090A", "MovieLens 1M", "Milestone 2", "Milestone 3", "Milestone 4", "Group 34")
+NAMES = (
+    "CS1090A",
+    "MovieLens 1M",
+    "Milestone 2",
+    "Milestone 3",
+    "Milestone 4",
+    "Group 34",
+    "Model 15",
+)
 HEADING = re.compile(r"^## (.+)$", re.MULTILINE)
 WORD = re.compile(r"\S+")
 TYPED_NUMBER = re.compile(r"\S*\d\S*")
+# A FIGURE IS NAMED, NEVER PASTED: the marker names a figure the run saved (A.394).
+FIGURE = re.compile(r"<!-- figure: ([a-z0-9_]+) -->")
+LOGO_SOURCE = ROOT / "notebooks" / "milestone3.compose.toml"
+LOGO = re.compile(r'<img src="data:image/png;base64,[^"]+"[^>]*>')
+LOGO_MARK = "<!-- seas logo -->"
 
 
 class Report(Contract):
@@ -82,7 +96,7 @@ def body_words(markdown: str) -> int:
 
 def typed_numbers(template: str) -> list[str]:
     """Every number the body types itself, outside its placeholders and the allowed names."""
-    text = ms3_execute.PLACEHOLDER.sub(" ", body(template))
+    text = FIGURE.sub(" ", ms3_execute.PLACEHOLDER.sub(" ", body(template)))
     for name in NAMES:
         text = text.replace(name, " ")
     return TYPED_NUMBER.findall(text)
@@ -95,6 +109,38 @@ def fill(template: str, results: Any) -> tuple[str, tuple[str, ...]]:
     return str(notebook.cells[0].source), tuple(unfilled)
 
 
+def embed_figures(markdown: str, run: Path, results: Any) -> str:
+    """Each figure marker replaced by that figure from the run, numbered and captioned.
+
+    A FIGURE THE RUN DID NOT SAVE IS REFUSED, never left as a marker or a broken image.
+    """
+    titles = {each["name"]: each["title"] for each in results.get("figures", [])}
+    shown: list[str] = []
+
+    def _embed(match: re.Match[str]) -> str:
+        name = match[1]
+        found = sorted(run.rglob(f"{name}.png"))
+        if not found:
+            raise ValueError(f"the report shows figure {name}, which the run did not save")
+        shown.append(name)
+        data = base64.b64encode(found[0].read_bytes()).decode("ascii")
+        title = titles.get(name, name.replace("_", " "))
+        return (
+            f'<img src="data:image/png;base64,{data}" alt="{title}" width="520">\n\n'
+            f"*Figure {len(shown)}. {title}.*"
+        )
+
+    return FIGURE.sub(_embed, markdown)
+
+
+def with_logo(markdown: str) -> str:
+    """The Harvard SEAS logo the Milestone 3 notebook opens with, where the header marks it."""
+    found = LOGO.search(LOGO_SOURCE.read_text(encoding="utf-8"))
+    if found is None:
+        raise ValueError(f"{LOGO_SOURCE.name} holds no SEAS logo to open the report with")
+    return markdown.replace(LOGO_MARK, found[0], 1)
+
+
 def judge(markdown: str, unfilled: tuple[str, ...]) -> Report:
     """The report's evidence, refused by its contract unless it meets the brief."""
     return Report(sections=sections(markdown), body_words=body_words(markdown), unfilled=unfilled)
@@ -105,6 +151,8 @@ def write(run: Path, out: Path) -> Path:
     results = json.loads((run / "results.json").read_text(encoding="utf-8"))
     markdown, unfilled = fill(TEMPLATE.read_text(encoding="utf-8"), results)
     report = judge(markdown, unfilled)
+    # IMAGES JOIN AFTER JUDGMENT: a figure or the logo is not prose, so it never counts as words.
+    markdown = with_logo(embed_figures(markdown, run, results))
     out.mkdir(parents=True, exist_ok=True)
     (out / "ms4_report.md").write_text(markdown, encoding="utf-8")
     (out / "ms4_report.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
