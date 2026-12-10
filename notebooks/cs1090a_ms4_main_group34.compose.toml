@@ -105,3 +105,261 @@ Each model and technique below is added here as it is completed and tested in `s
 this notebook always runs top to bottom on what is finished. Every number in this part is
 filled from the run's own results, never typed.
 '''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="model-15"></a>
+## Model 15: the gated mixture of experts
+
+**The model.** Four experts each predict a rating: the global mean, the user mean, the movie
+mean and the ridge bias baseline, all fitted in Milestone 3 on the training window and held
+fixed here. A softmax gate turns one linear score per expert into weights that are non-negative
+and sum to one, and the prediction is the weighted sum. The gate reads two features for each
+rating, both from the training window only: how many training ratings its user has and how many
+its movie has, each as log(1 + n). A new user therefore gets different weights from a heavy
+user, which is the failure Milestone 3 found: the baseline does no better than the movie mean
+for users the training window never saw.
+
+**Training protocol.** The validation window is split once in time. The gate is fitted by
+gradient descent on the earlier half (a blending holdout), and every Model 15 number below is
+measured on the later half, which the gate never saw, beside the ridge baseline on the same
+ratings. The test window is not read in this part; it is read once, at the final freeze.
+
+**Techniques.** The softmax gate (T13), the user-level sign-flip test (T12), a paired bootstrap
+that resamples users, and the calibration diagnostic, pooled and for new and returning users.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+import json
+import time
+from collections import Counter, defaultdict
+
+import calibration
+import moe
+import sign_flip
+
+# The experts are Milestone 3's fitted models, held fixed while the gate learns.
+experts = {
+    "global mean": models["global mean"],
+    "user mean": models["user mean"],
+    "movie mean": models["movie mean"],
+    "ridge bias baseline": baseline.predict,
+}
+names = list(experts)
+
+# The gate may read only the training window: refuse any training rating at or past its end.
+late = [r for r in train if r.timestamp >= validation_cut]
+if late:
+    raise moe.LeakageError(f"{len(late)} training rating(s) at or after the validation cut")
+user_counts = Counter(r.user_id for r in train)
+movie_counts = Counter(r.movie_id for r in train)
+
+
+def features(rating):
+    # The gate's two features for one rating, counted in the training window only.
+    return moe.GateFeatures(
+        user_count=user_counts[rating.user_id], movie_count=movie_counts[rating.movie_id]
+    )
+
+
+def expert_predictions(rating):
+    # Each expert's prediction for one rating, in the order of `names`.
+    return [experts[name](rating) for name in names]
+
+
+# One split of the validation window in time: the gate learns on the earlier half only.
+ordered = sorted(validation, key=lambda r: r.timestamp)
+half = len(ordered) // 2
+blend, held = tuple(ordered[:half]), tuple(ordered[half:])
+# Model 15 needs ratings on both sides of the split; a window too small for that is reported.
+MODEL_15_READY = bool(blend) and bool(held)
+print(f"gate fitted on {len(blend):,} ratings; Model 15 scored on {len(held):,} later ratings")
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+GATE_STEPS = 150  # a fixed budget of gradient steps, the same on every run
+GATE_RATE = 0.5
+
+if MODEL_15_READY:
+    started = time.perf_counter()
+    theta, gate_losses = moe.fit_gate(
+        [features(r) for r in blend],
+        [expert_predictions(r) for r in blend],
+        [float(r.rating) for r in blend],
+        rate=GATE_RATE,
+        steps=GATE_STEPS,
+    )
+    fit_seconds = time.perf_counter() - started
+
+    def model_15(rating):
+        # Model 15's prediction: the experts mixed by the fitted gate, clipped to 1 to 5.
+        weights = moe.fitted_weights(theta, features(rating))
+        return milestone3.clip(moe.mix(expert_predictions(rating), weights))
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.plot(range(len(gate_losses)), gate_losses, color="#4C72B0")
+    ax.set(
+        title="Model 15 gate: training loss by gradient step",
+        xlabel="Gradient step",
+        ylabel="Mean squared error (stars squared)",
+    )
+    save(fig, "model_15_gate_loss", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+    print(
+        f"gate fitted in {fit_seconds:.1f} s: loss {gate_losses[0]:.4f} at the uniform gate, "
+        f"{gate_losses[-1]:.4f} after {GATE_STEPS} steps"
+    )
+else:
+    print("the validation window is too small to split in time, so no gate is fitted")
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+if MODEL_15_READY:
+    scores_15 = {
+        "ridge bias baseline": milestone3.score(baseline.predict, held, train),
+        "model 15": milestone3.score(model_15, held, train),
+    }
+    interval_15 = milestone3.bootstrap_difference(model_15, baseline.predict, held)
+
+    # T12: each user's mean squared-error difference, Model 15 less the baseline, by user.
+    differences = defaultdict(list)
+    for r in held:
+        differences[r.user_id].append(
+            (model_15(r) - r.rating) ** 2 - (baseline.predict(r) - r.rating) ** 2
+        )
+    flip = sign_flip.sign_flip(differences, "user", 2000, 0)
+
+    # Calibration, pooled and for new and returning users; a stratum needs enough ratings.
+    activity = ["new user" if user_counts[r.user_id] == 0 else "returning user" for r in held]
+    sizes = Counter(activity)
+    kept = [i for i, label in enumerate(activity) if sizes[label] >= 30]
+    calibrated = {}
+    for name, predict in (("ridge bias baseline", baseline.predict), ("model 15", model_15)):
+        if len(kept) >= 30:
+            evidence = calibration.calibrate(
+                name,
+                [predict(held[i]) for i in kept],
+                [float(held[i].rating) for i in kept],
+                [activity[i] for i in kept],
+            )
+            calibrated[name] = evidence.model_dump(mode="json")
+
+    # T13: the gate's mean weight on each expert, for new and for returning users.
+    routing = {}
+    for label in ("new user", "returning user"):
+        weights = [
+            moe.fitted_weights(theta, features(r))
+            for r, a in zip(held, activity, strict=True)
+            if a == label
+        ]
+        if weights:
+            routing[label] = {
+                name: sum(w[i] for w in weights) / len(weights) for i, name in enumerate(names)
+            }
+
+    # The decision rule, fixed before the run: the interval and the sign-flip test must agree.
+    if interval_15["high"] < 0 and flip.p_value < 0.05:
+        verdict = "Supported"
+    elif interval_15["low"] > 0:
+        verdict = "Not supported"
+    else:
+        verdict = "Inconclusive"
+
+    rows = [
+        "| Model | RMSE | MAE | RMSE, new users | RMSE, warm | RMSE over stars |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for name, s in scores_15.items():
+        new = s["buckets"].get("new-user", {}).get("rmse")
+        warm = s["buckets"].get("warm", {}).get("rmse")
+        macro = s["macro_star"]["rmse"]
+        cells = [
+            f"{s['overall']['rmse']:.4f}",
+            f"{s['overall']['mae']:.4f}",
+            "n/a" if new is None else f"{new:.4f}",
+            "n/a" if warm is None else f"{warm:.4f}",
+            "n/a" if macro is None else f"{macro:.4f}",
+        ]
+        rows.append(f"| {name} | " + " | ".join(cells) + " |")
+    display(Markdown("\n".join(rows)))
+    print(
+        f"RMSE difference, Model 15 less the baseline: {interval_15['difference']:+.4f}, "
+        f"95% interval [{interval_15['low']:+.4f}, {interval_15['high']:+.4f}] "
+        f"over {interval_15['users']:.0f} users; "
+        f"sign-flip p = {flip.p_value:.4f}; verdict: {verdict}"
+    )
+    for label, mean_weights in routing.items():
+        print(f"{label}: " + ", ".join(f"{n} {w:.2f}" for n, w in mean_weights.items()))
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+if MODEL_15_READY:
+    shown = [
+        b for b in milestone3.BUCKETS if scores_15["model 15"]["buckets"].get(b, {}).get("rmse")
+    ]
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    width = 0.4
+    for i, name in enumerate(scores_15):
+        ax.bar(
+            [j + i * width for j in range(len(shown))],
+            [scores_15[name]["buckets"][b]["rmse"] for b in shown],
+            width,
+            label=name,
+        )
+    ax.set_xticks([j + width / 2 for j in range(len(shown))], shown)
+    ax.set(
+        title="Model 15 against the ridge baseline, later half of validation",
+        xlabel="History bucket",
+        ylabel="RMSE (stars)",
+    )
+    ax.legend(fontsize=10)
+    save(fig, "model_15_rmse_by_bucket", ax.get_title(), ax.get_xlabel(), ax.get_ylabel())
+
+    results["model_15"] = {
+        "experts": names,
+        "gate_steps": GATE_STEPS,
+        "gate_rate": GATE_RATE,
+        "fit_seconds": fit_seconds,
+        "blend": len(blend),
+        "held": len(held),
+        "gate_loss": {"first": gate_losses[0], "last": gate_losses[-1]},
+        "theta": [list(row) for row in theta],
+        "scores": scores_15,
+        "interval": interval_15,
+        "sign_flip": flip.model_dump(mode="json"),
+        "calibration": calibrated,
+        "routing": routing,
+        "verdict": verdict,
+    }
+else:
+    results["model_15"] = {
+        "skipped": "the validation window is too small to split in time",
+        "blend": len(blend),
+        "held": len(held),
+    }
+results["figures"] = figures
+RESULTS.write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
+print(f"Model 15 recorded in {RESULTS}")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**What Model 15 shows.** On the later half of validation, Model 15's RMSE is
+{{/model_15/scores/model 15/overall/rmse|.4f}} against the ridge baseline's
+{{/model_15/scores/ridge bias baseline/overall/rmse|.4f}}. The difference, Model 15 less the
+baseline, is {{/model_15/interval/difference|+.4f}}, with a ninety-five percent interval of
+[{{/model_15/interval/low|+.4f}}, {{/model_15/interval/high|+.4f}}] when users are resampled,
+and the user-level sign-flip test gives p = {{/model_15/sign_flip/p_value|.4f}}. Under the
+decision rule fixed before the run, the verdict on this window is
+**{{/model_15/verdict}}**. The gate's weights for new and returning users, printed above, show
+whether it routes each group to the experts we intended.
+'''

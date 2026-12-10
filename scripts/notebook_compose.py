@@ -195,6 +195,19 @@ def emit(spec_path: Path, out: Path, root: Path = ROOT) -> Path:
     if LITERAL in text:
         raise ValueError("the notebook holds three single quotes, which a TOML literal cannot")
     out.parent.mkdir(parents=True, exist_ok=True)
+    target = root / output
+    if target.exists():
+        # RE-COMPOSED, NOT RE-CREATED: the notebook on disk is the anchor of one whole-file
+        # replace, so source:apply's refusal to create over an existing path still holds.
+        old = target.read_text(encoding="utf-8")
+        if LITERAL in old:
+            raise ValueError(f"{output} holds three single quotes, which a TOML literal cannot")
+        head = (
+            f'contract = "source-apply/v1"\n\n[[operations]]\nop = "replace"\npath = "{output}"\n'
+        )
+        body = f"anchor = {LITERAL}\n{old}{LITERAL}\nreplacement = {LITERAL}\n{text}{LITERAL}\n"
+        out.write_text(head + body, encoding="utf-8")
+        return out
     head = f'contract = "source-apply/v1"\n\n[[operations]]\nop = "create"\npath = "{output}"\n'
     out.write_text(f"{head}content = {LITERAL}\n{text}{LITERAL}\n", encoding="utf-8")
     return out
