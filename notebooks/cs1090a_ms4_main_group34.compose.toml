@@ -27,6 +27,7 @@ source = '''
 1. [Setup and dependencies](#setup)
 2. [Milestone 3, appended whole](#milestone-3-appended)
 3. [Milestone 4: final models and techniques](#milestone-4)
+4. [Wrap-up](#wrap-up)
 
 Every computation is a pure, tested function in `scripts/`; the notebook only calls them.
 '''

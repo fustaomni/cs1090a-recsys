@@ -4631,3 +4631,13 @@ done_when = [
   { kind = "proof", test = "tests/test_ms4_wrapup.py::test_the_notebook_ends_with_the_wrap_up" },
   { kind = "proof", test = "tests/test_ms4_wrapup.py::test_long_code_lines_wrap_in_print" },
 ]
+[[steps]]
+id = "A.401"
+title = "The Milestone 4 notebook's table of contents lists the Wrap-up as its fourth entry, linked to the section's anchor, and the notebook is re-run and printed"
+thread = "A"
+depends_on = ["A.400"]
+because = { "A.400" = "the Wrap-up section and its wrap-up anchor" }
+branch = "feature/ms4-toc-wrap-up"
+done_when = [
+  { kind = "proof", test = "tests/test_ms4_wrapup.py::test_the_contents_list_the_wrap_up" },
+]

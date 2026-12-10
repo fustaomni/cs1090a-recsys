@@ -37,3 +37,9 @@ def test_long_code_lines_wrap_in_print() -> None:
     styles = "".join(c["source"] for c in _cells() if c["kind"] == "markdown")
     assert "white-space: pre-wrap" in styles, "code lines are not wrapped in print"
     assert "overflow-wrap: anywhere" in styles, "a long unbroken token can still overflow"
+
+
+def test_the_contents_list_the_wrap_up() -> None:
+    text = "".join(c["source"] for c in _cells() if c["kind"] == "markdown")
+    assert "4. [Wrap-up](#wrap-up)" in text, "the contents do not list the Wrap-up"
+    assert '<a id="wrap-up"></a>' in text, "the Wrap-up has no anchor to link to"
