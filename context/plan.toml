@@ -4608,3 +4608,14 @@ done_when = [
   { kind = "proof", test = "tests/test_ms4_models.py::test_correlated_features_are_permuted_as_one_group" },
   { kind = "proof", test = "tests/test_ms4_models.py::test_the_freeze_refits_on_train_and_validation_and_reads_the_test_window_once" },
 ]
+[[steps]]
+id = "A.399"
+title = "The Milestone 2, 3 and 4 notebooks name only the group's current members, Thanh Phong Le and Sandra Palomo: the member who withdrew from the course is removed from the Milestone 2 and Milestone 3 headers at their sources, the appended-whole notes say so, and both notebooks are recomposed and the Milestone 4 notebook re-run and printed"
+thread = "A"
+depends_on = ["A.398"]
+because = { "A.398" = "the Milestone 4 notebook, complete and frozen, whose appended headers still name her" }
+branch = "feature/ms4-header-names"
+done_when = [
+  { kind = "path", path = "tests/test_member_names.py" },
+  { kind = "proof", test = "tests/test_member_names.py::test_no_notebook_names_a_member_who_withdrew" },
+]

@@ -21,7 +21,7 @@ source = '''
 **Fall 2026**<br/>
 **Instructors**: Pavlos Protopapas, Kevin Rader, and Chris Gumb<br/>
 **TF mentor**: Sukanya Krishna<br/>
-**Canvas project group 34**: Thanh Phong Le, Myra Puruganan and Sandra Palomo
+**Canvas project group 34**: Thanh Phong Le and Sandra Palomo
 
 <hr style="height:2.4pt">
 
@@ -42,7 +42,7 @@ Every phase is fixed before any result is seen: the split, the baselines, the tu
 ## Table of contents
 
 **Part I · [Milestone 2, as submitted](#part-1-milestone-2)**: the Milestone 2 notebook, every
-cell in its original order and unchanged.
+cell in its original order and unchanged, except that a member who withdrew from the course is no longer named.
 
 **Part II · [Milestone 3](#part-2-milestone-3)**
 
@@ -79,7 +79,7 @@ source = '''
 # Part I · Milestone 2, as submitted
 
 The cells from here to Part II are the Milestone 2 notebook, every cell in its original order
-and unchanged. They run first, in this same kernel, on the same verified MovieLens 1M files.
+and unchanged, except that a member who withdrew from the course is no longer named. They run first, in this same kernel, on the same verified MovieLens 1M files.
 '''
 
 [[parts]]
