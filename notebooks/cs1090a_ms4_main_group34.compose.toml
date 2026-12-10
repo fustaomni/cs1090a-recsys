@@ -837,10 +837,10 @@ overflow-wrap: anywhere !important;
 <a id="wrap-up"></a>
 ## Wrap-up
 
-- How many hours did you spend on this assignment? Store an int or float in
-  `hours_spent_on_hw`. If you worked in a pair, report the average per person.
+- How many hours did you spend on this project? Store an int or float in
+  `hours_spent_on_hw`. If you worked in a team, report the average per person.
 - Briefly describe how you used AI assistance and how you checked its contributions.
-- (Optional) Which aspect of the assignment did you find most challenging?
+- (Optional) Which aspect of the project did you find most challenging?
 '''
 
 [[parts.cells]]
