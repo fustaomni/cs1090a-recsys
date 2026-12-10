@@ -112,7 +112,9 @@ def write(run: Path, out: Path) -> Path:
     notebook = nbformat.v4.new_notebook(cells=[nbformat.v4.new_markdown_cell(markdown)])
     nbformat.write(notebook, str(source))
     pdf = out / PDF_NAME
-    code = notebook_pdf.export(source, pdf)
+    # PROSE HAS NO CODE TO HAVE RUN: the report was judged by its own contract above, so it is
+    # printed directly, never through export's executed-notebook guard.
+    code = notebook_pdf.print_pdf(notebook, source.stem, pdf)
     if code != 0:
         raise SystemExit(f"ms4:report: notebook:pdf could not print {source} (exit {code})")
     return pdf
