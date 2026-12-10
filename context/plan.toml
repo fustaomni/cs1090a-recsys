@@ -4651,3 +4651,15 @@ branch = "feature/ms4-wrap-up-wording"
 done_when = [
   { kind = "proof", test = "tests/test_ms4_wrapup.py::test_the_wrap_up_asks_about_the_project" },
 ]
+[[steps]]
+id = "A.403"
+title = "The repository opens with a README that states the project, its group, its question and result, where each Milestone 4 deliverable lives, the repository's layout and how to reproduce the notebook, and says nothing about how it was built beyond that"
+thread = "A"
+depends_on = ["A.402"]
+because = { "A.402" = "the Milestone 4 notebook as submitted, which the README points to" }
+branch = "feature/readme"
+done_when = [
+  { kind = "path", path = "README.md" },
+  { kind = "proof", test = "tests/test_readme.py::test_the_readme_names_the_project_and_its_notebook" },
+  { kind = "proof", test = "tests/test_readme.py::test_the_readme_is_about_the_project_only" },
+]

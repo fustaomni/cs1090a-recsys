@@ -380,4 +380,5 @@ issued = [
   { id = "A.400", first_title = "The Milestone 4 notebook ends with the course's Wrap-up (hours spent in hours_spent_on_hw, how AI assistance was used and checked, the hardest part), and its PDF wraps long code and output lines instead of cutting them at the page edge" },
   { id = "A.401", first_title = "The Milestone 4 notebook's table of contents lists the Wrap-up as its fourth entry, linked to the section's anchor, and the notebook is re-run and printed" },
   { id = "A.402", first_title = "The Milestone 4 Wrap-up asks about this project and its team: hours spent on the project, the average per person for a team, and the most challenging aspect of the project; the notebook is re-run and printed" },
+  { id = "A.403", first_title = "The repository opens with a README that states the project, its group, its question and result, where each Milestone 4 deliverable lives, the repository's layout and how to reproduce the notebook, and says nothing about how it was built beyond that" },
 ]
