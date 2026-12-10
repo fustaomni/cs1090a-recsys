@@ -84,3 +84,43 @@ def test_the_clues_decompose_the_gap_and_read_as_sentences() -> None:
     assert abs(total - found["mse_change"]) < 1e-9, (total, found["mse_change"])
     text = ms4_models.explain("a model", found)
     assert "lower" in text and "overfits" in text, text
+
+
+def test_the_clues_report_the_mean_signed_error() -> None:
+    y = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    base = y.copy()
+    pred = y + 0.5
+    found = ms4_models.clues(pred, base, y, ["warm"] * 5, 0.0, 0.0)
+    assert found["mean_signed_error"] == pytest.approx(0.5), found["mean_signed_error"]
+    assert found["baseline_mean_signed_error"] == pytest.approx(0.0), found
+    text = ms4_models.explain("a model", found)
+    assert "Mean signed error +0.500" in text, text
+
+
+def test_correlated_features_are_permuted_as_one_group() -> None:
+    rng = np.random.default_rng(0)
+    signal = rng.normal(0, 1, 400)
+    matrix = np.column_stack([signal, signal + rng.normal(0, 0.01, 400), rng.normal(0, 1, 400)])
+    names = ("signal", "near copy", "noise")
+    groups = ms4_models.correlated_groups(matrix, names)
+    assert (0, 1) in groups and (2,) in groups, groups
+    y = np.clip(3 + signal, 1, 5)
+    model = ms4_models._sk("sklearn.linear_model", "LinearRegression")().fit(matrix, y)
+    found = ms4_models.grouped_importance(model, matrix, y, names, groups)
+    assert found[0]["features"] == ["signal", "near copy"], found
+    assert found[0]["rmse_rise"] > found[1]["rmse_rise"], found
+
+
+def test_the_freeze_refits_on_train_and_validation_and_reads_the_test_window_once() -> None:
+    train, rows, _, _ = _data()
+    half = len(rows) // 2
+    validation, test = rows[:half], rows[half:]
+    start = min(r.timestamp for r in test)
+    history = ms4_models.freeze_history(train, validation, start)
+    assert history == (*train, *validation), len(history)
+    with pytest.raises(LeakageError):
+        ms4_models.freeze_history(train, rows, start)
+    window = ms4_models.ReadOnce(test)
+    assert window.read() == tuple(test), "the first read returns the test window"
+    with pytest.raises(RuntimeError, match="already read once"):
+        window.read()

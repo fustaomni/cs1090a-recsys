@@ -655,3 +655,170 @@ and verdict under the rule fixed before the run, and the printed clues say, mode
 which bucket carries the change and whether overfitting, shrinkage to the middle or calibration
 explains a higher error.
 '''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**Grouped importance (T8, refined).** Permutation importance understates columns that are
+strongly correlated, because shuffling one leaves its twin in place. As scikit-learn's guide
+suggests, the columns are clustered on their Spearman rank correlations, and each cluster is
+shuffled as one group on the held half, so the baseline prediction, the user and movie means and
+the history counts are no longer split between near-duplicates.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+# T8, refined: correlated columns are clustered on Spearman's rho and shuffled together.
+if LADDER_READY:
+    sample = slice(0, min(5000, len(y_held)))
+    groups = ms4_models.correlated_groups(held_x.matrix[sample], held_x.names)
+    joined = [" + ".join(held_x.names[j] for j in g) for g in groups if len(g) > 1]
+    print("columns shuffled together: " + ("; ".join(joined) or "none"))
+    for f in fitted:
+        if f.number not in (9, 11):
+            continue
+        ranked = ms4_models.grouped_importance(
+            f.model, held_x.matrix[sample], y_held[sample], held_x.names, groups
+        )
+        ladder[f.name]["grouped_importance"] = ranked[:5]
+        listed = "; ".join(
+            f"{' + '.join(g['features'])} ({g['rmse_rise']:.4f})" for g in ranked[:3]
+        )
+        print(f"{f.name}: held RMSE rises most when these are shuffled: {listed}")
+    results["ladder"] = ladder
+    RESULTS.write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+<a id="freeze"></a>
+## The freeze: one read of the test window
+
+**Protocol, fixed before this cell runs.** Every model above was chosen on validation only.
+Following the train, validation and test protocol, the final models are refitted on training and
+validation together, every rating before the cut, and only then is the test window read, once:
+`ReadOnce` refuses a second read, and `freeze_history` refuses any refit rating at or after the
+cut. Under the rule fixed before the run, a challenger replaces the ridge baseline only if it is
+Supported on validation; otherwise the baseline stays the final model.
+
+Two comparisons are named in advance, and only these two are made on the test window: the
+refitted baseline against the training mean (Milestone 2's question), and the challenger with
+the lowest validation RMSE that refits as a single model against the baseline (this project's
+question). The other challengers are not scored on the test window, so it is never used to pick
+among them. The challenger's learner is refitted on the whole validation window with features
+from the training window, as in tuning; its test features come from every rating before the cut,
+and its baseline column from the refitted baseline.
+'''
+
+[[parts.cells]]
+kind = "code"
+source = '''
+# The freeze: refit on every rating before the test cut, then read the test window once.
+if LADDER_READY:
+    history = ms4_models.freeze_history(train, validation, cutoff)
+    test_window = ms4_models.ReadOnce(split.test)
+    final = milestone3.fit_biases(history, baseline.lam_user, baseline.lam_movie)
+    mean_final = milestone3.global_mean(history)
+    refittable = {c.name: c for c in ms4_models.candidates()}
+    challenger = min(
+        (n for n in ladder if n in refittable), key=lambda n: ladder[n]["clues"]["rmse"]
+    )
+    val_x = ms4_models.build_features(train, ordered, users, movies, baseline.predict)
+
+    test_rows = test_window.read()
+    test_x = ms4_models.build_features(history, test_rows, users, movies, final.predict)
+    frozen = ms4_models.fit_candidate(refittable[challenger], val_x, test_x)
+    table = dict(zip(test_rows, frozen.held, strict=True))
+
+    def challenger_predict(rating, table=table):
+        # The refitted challenger's prediction for one test rating.
+        return float(table[rating])
+
+    test_scores = {
+        "global mean": milestone3.score(mean_final, test_rows, history),
+        "ridge bias baseline": milestone3.score(final.predict, test_rows, history),
+        challenger: milestone3.score(challenger_predict, test_rows, history),
+    }
+    research = milestone3.bootstrap_difference(challenger_predict, final.predict, test_rows)
+    ms2_answer = milestone3.bootstrap_difference(final.predict, mean_final, test_rows)
+    per_user = defaultdict(list)
+    for r in test_rows:
+        per_user[r.user_id].append(
+            (challenger_predict(r) - r.rating) ** 2 - (final.predict(r) - r.rating) ** 2
+        )
+    test_flip = sign_flip.sign_flip(per_user, "user", 2000, 0)
+    if research["high"] < 0 and test_flip.p_value < 0.05:
+        test_verdict = "Supported"
+    elif research["low"] > 0:
+        test_verdict = "Not supported"
+    else:
+        test_verdict = "Inconclusive"
+
+    seen_before = {r.user_id for r in history}, {r.movie_id for r in history}
+    test_buckets = [milestone3.bucket(r, *seen_before) for r in test_rows]
+    y_test = np.array([float(r.rating) for r in test_rows])
+    base_test = np.array([final.predict(r) for r in test_rows])
+    test_clues = ms4_models.clues(frozen.held, base_test, y_test, test_buckets, 0.0, 0.0)
+
+    rows = ["| Model | RMSE | MAE | RMSE, new users | RMSE, warm |", "| --- |" + " ---: |" * 4]
+    for name, s in test_scores.items():
+        cells = [s["overall"]["rmse"], s["overall"]["mae"]]
+        cells += [s["buckets"].get(b, {}).get("rmse") for b in ("new-user", "warm")]
+        shown_cells = ["n/a" if v is None else f"{v:.4f}" for v in cells]
+        rows.append(f"| {name} | " + " | ".join(shown_cells) + " |")
+    display(Markdown(chr(10).join(rows)))
+    print(
+        f"{challenger} less the baseline: {research['difference']:+.4f} RMSE, 95% interval "
+        f"[{research['low']:+.4f}, {research['high']:+.4f}] over {research['users']:.0f} users; "
+        f"sign-flip p = {test_flip.p_value:.4f}; verdict: {test_verdict}"
+    )
+    print(ms4_models.explain(challenger, test_clues))
+
+    results["freeze"] = {
+        "history": len(history),
+        "test": len(test_rows),
+        "challenger": challenger,
+        "setting": frozen.setting,
+        "scores": test_scores,
+        "clues": test_clues,
+        "mean_rmse": test_scores["global mean"]["overall"]["rmse"],
+        "mean_mae": test_scores["global mean"]["overall"]["mae"],
+        "baseline_rmse": test_scores["ridge bias baseline"]["overall"]["rmse"],
+        "baseline_mae": test_scores["ridge bias baseline"]["overall"]["mae"],
+        "challenger_rmse": test_scores[challenger]["overall"]["rmse"],
+        "challenger_mae": test_scores[challenger]["overall"]["mae"],
+        "difference": research["difference"],
+        "low": research["low"],
+        "high": research["high"],
+        "p": test_flip.p_value,
+        "verdict": test_verdict,
+        "ms2_difference": ms2_answer["difference"],
+        "ms2_low": ms2_answer["low"],
+        "ms2_high": ms2_answer["high"],
+    }
+else:
+    results["freeze"] = {"skipped": "the validation window is too small for the model ladder"}
+results["figures"] = figures
+RESULTS.write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
+print(f"the freeze recorded in {RESULTS}")
+'''
+
+[[parts.cells]]
+kind = "markdown"
+source = '''
+**The research question, answered once on the test window.** Refitted on all
+{{/freeze/history|,}} ratings before the cut, the ridge baseline scores RMSE
+{{/freeze/baseline_rmse|.4f}} and MAE {{/freeze/baseline_mae|.4f}} on the {{/freeze/test|,}}
+test ratings, against {{/freeze/mean_rmse|.4f}} and {{/freeze/mean_mae|.4f}} for the training
+mean: a difference of {{/freeze/ms2_difference|+.4f}} RMSE, 95% interval
+[{{/freeze/ms2_low|+.4f}}, {{/freeze/ms2_high|+.4f}}] with users resampled, which answers
+Milestone 2's question. The challenger named in advance, **{{/freeze/challenger}}**, scores RMSE
+{{/freeze/challenger_rmse|.4f}} and MAE {{/freeze/challenger_mae|.4f}}. Its difference from the
+baseline is {{/freeze/difference|+.4f}}, 95% interval [{{/freeze/low|+.4f}},
+{{/freeze/high|+.4f}}], sign-flip p = {{/freeze/p|.4f}}, so under the rule fixed before the run
+the verdict on the test window is **{{/freeze/verdict}}**. The sentences printed above give the
+reasons from the same clues used on validation: where the change in squared error sits, the
+mean signed error, the spread and the calibration slope.
+'''

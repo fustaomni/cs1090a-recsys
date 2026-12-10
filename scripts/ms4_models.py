@@ -480,6 +480,8 @@ def clues(
         "spread": float(np.std(pred) / np.std(y)),
         "baseline_spread": float(np.std(base) / np.std(y)),
         "calibration_slope": float(np.polyfit(pred, y, 1)[0]),
+        "mean_signed_error": float(np.mean(pred - y)),
+        "baseline_mean_signed_error": float(np.mean(base - y)),
     }
 
 
@@ -520,8 +522,97 @@ def explain(name: str, c: dict[str, Any]) -> str:
         out.append(f"Calibration slope {slope:.2f} below one: its predictions are too extreme.")
     elif slope > 1.1:
         out.append(f"Calibration slope {slope:.2f} above one: its predictions are too timid.")
+    out.append(
+        f"Mean signed error {c['mean_signed_error']:+.3f} against the baseline's "
+        f"{c['baseline_mean_signed_error']:+.3f} stars (above zero over-predicts, below "
+        "under-predicts; paired with RMSE and MAE, since errors of both signs cancel)."
+    )
     stars = c["star_rmse_change"]
     if stars:
         worst = max(stars, key=lambda s: stars[s])
         out.append(f"Its worst star relative to the baseline is {worst} ({stars[worst]:+.3f}).")
     return " ".join(out)
+
+
+def correlated_groups(
+    matrix: Array, names: Sequence[str], threshold: float = 0.3
+) -> tuple[tuple[int, ...], ...]:
+    """Columns clustered on their Spearman correlations, so near-duplicates are permuted together.
+
+    The distance between two columns is 1 - |rho|; average-linkage clustering cut at the
+    threshold joins columns whose average |rho| is at least 1 - threshold (0.7 by default). A
+    constant column correlates with nothing and stays alone.
+    """
+    stats = importlib.import_module("scipy.stats")
+    hierarchy = importlib.import_module("scipy.cluster.hierarchy")
+    distance = importlib.import_module("scipy.spatial.distance")
+    if matrix.shape[1] != len(names):
+        raise ValueError(f"{matrix.shape[1]} columns but {len(names)} names")
+    varying = [j for j in range(matrix.shape[1]) if np.ptp(matrix[:, j]) > 0]
+    alone = [(j,) for j in range(matrix.shape[1]) if j not in varying]
+    if len(varying) < 2:
+        return tuple(sorted([*alone, *((j,) for j in varying)]))
+    rho = np.atleast_2d(stats.spearmanr(matrix[:, varying]).statistic)
+    rho = (rho + rho.T) / 2
+    np.fill_diagonal(rho, 1.0)
+    condensed = distance.squareform(1 - np.abs(rho), checks=False)
+    labels = hierarchy.fcluster(
+        hierarchy.linkage(condensed, "average"), threshold, criterion="distance"
+    )
+    groups: dict[int, list[int]] = defaultdict(list)
+    for position, label in enumerate(labels):
+        groups[int(label)].append(varying[position])
+    return tuple(sorted([*(tuple(g) for g in groups.values()), *alone]))
+
+
+def grouped_importance(
+    model: Any,
+    matrix: Array,
+    y: Array,
+    names: Sequence[str],
+    groups: Sequence[Sequence[int]],
+    repeats: int = 3,
+    seed: int = SEED,
+) -> list[dict[str, Any]]:
+    """Each group's rise in held RMSE when its columns are shuffled together, largest first."""
+    rng = np.random.default_rng(seed)
+    reference = _rmse(np.clip(model.predict(matrix), 1, 5), y)
+    found: list[dict[str, Any]] = []
+    for group in groups:
+        columns = list(group)
+        rises = []
+        for _ in range(repeats):
+            shuffled = matrix.copy()
+            shuffled[:, columns] = matrix[rng.permutation(len(y))][:, columns]
+            rises.append(_rmse(np.clip(model.predict(shuffled), 1, 5), y) - reference)
+        found.append({"features": [names[j] for j in columns], "rmse_rise": float(np.mean(rises))})
+    return sorted(found, key=lambda d: -d["rmse_rise"])
+
+
+class ReadOnce:
+    """The test window, handed out once: Milestone 3 promised it is read a single time."""
+
+    def __init__(self, rows: Sequence[Rating]) -> None:
+        self._rows = tuple(rows)
+        self._read = False
+
+    def read(self) -> tuple[Rating, ...]:
+        """The test ratings; a second read is refused."""
+        if self._read:
+            raise RuntimeError("the test window was already read once")
+        self._read = True
+        return self._rows
+
+
+def freeze_history(
+    train: Sequence[Rating], validation: Sequence[Rating], test_start: int
+) -> tuple[Rating, ...]:
+    """Every rating before the test cut, training and validation together, for the final refit.
+
+    A rating at or after the test cut is refused (LeakageError): the refit may not see the test.
+    """
+    history = (*train, *validation)
+    late = sum(r.timestamp >= test_start for r in history)
+    if late:
+        raise LeakageError(f"{late} rating(s) at or after the test cut in the refit history")
+    return history
