@@ -4619,3 +4619,15 @@ done_when = [
   { kind = "path", path = "tests/test_member_names.py" },
   { kind = "proof", test = "tests/test_member_names.py::test_no_notebook_names_a_member_who_withdrew" },
 ]
+[[steps]]
+id = "A.400"
+title = "The Milestone 4 notebook ends with the course's Wrap-up (hours spent in hours_spent_on_hw, how AI assistance was used and checked, the hardest part), and its PDF wraps long code and output lines instead of cutting them at the page edge"
+thread = "A"
+depends_on = ["A.399"]
+because = { "A.399" = "the Milestone 4 notebook as submitted, naming only the current members" }
+branch = "feature/ms4-wrap-up"
+done_when = [
+  { kind = "path", path = "tests/test_ms4_wrapup.py" },
+  { kind = "proof", test = "tests/test_ms4_wrapup.py::test_the_notebook_ends_with_the_wrap_up" },
+  { kind = "proof", test = "tests/test_ms4_wrapup.py::test_long_code_lines_wrap_in_print" },
+]
