@@ -1,6 +1,20 @@
+<!-- seas logo -->
+
 # Who Will Like It, and How Sure Are We? Predicting Future MovieLens 1M Ratings
 
-CS1090A · Milestone 4 Final Report · Group 34 · Thanh Phong Le and Sandra Palomo
+**CS1090A Introduction to Data Science · Milestone 4 Final Report**<br/>
+**Harvard University**<br/>
+**Fall 2026**<br/>
+**Instructors**: Pavlos Protopapas, Kevin Rader, and Chris Gumb<br/>
+**TF mentor**: Sukanya Krishna<br/>
+**Canvas project group 34**: Thanh Phong Le and Sandra Palomo
+
+### Original research question
+
+Can a carefully tuned, leakage-safe pipeline predict the next rating a user submits on MovieLens 1M
+better than a well-tuned simple baseline, and can it show that with honest intervals?
+
+<hr style="height:2.4pt">
 
 ## Background and Motivation
 
@@ -12,20 +26,15 @@ machine learning: the data are explicit, the target is a number on a fixed scale
 prediction can be checked against what the user actually said.
 
 Our project studies that problem on MovieLens 1M, the public research dataset released by the
-GroupLens lab at the University of Minnesota. It records the explicit star ratings that thousands of
-users gave to thousands of movies, each stamped with the moment it was submitted. We chose it for
-three reasons. First, it is the standard benchmark for rating prediction, so our results can be read
-against a large literature. Second, its timestamps let us evaluate the way a deployed system is
-actually used, training on the past and predicting the future, instead of shuffling ratings at
-random and letting a model peek at tomorrow. Third, it is small enough that a two-person team can
-fit, tune and audit every model on a laptop.
+GroupLens lab at the University of Minnesota: explicit star ratings that thousands of users gave to
+thousands of movies, each stamped with the moment it was submitted. It is the standard benchmark for
+rating prediction, and its timestamps let us train on the past and predict the future, as a deployed
+system must.
 
-Our motivation in this final milestone is less to chase the lowest possible error than to find out
-which simple, interpretable ideas genuinely help, for whom, and by how much, with an honest measure
-of uncertainty attached to every claim. A recommender that works well for long-time users but fails
-for newcomers is a common and costly failure, and an average over all ratings can hide it
-completely. We therefore designed the evaluation from the start to report results separately for
-warm users, new users and new movies, and to attach an interval to every difference we report.
+Our motivation is less to chase the lowest error than to find out which simple, interpretable ideas
+genuinely help, for whom, and by how much, with an honest interval attached to every claim. An
+average over all ratings can hide a model that fails newcomers, so we report warm users, new users
+and new movies separately.
 
 ## Problem Statement
 
@@ -121,14 +130,13 @@ with that null distribution. A calibration diagnostic checks whether predictions
 scale by relating observed ratings to predicted ones. Both are implemented as tested functions, and
 each feeds a policy gate that refuses any conclusion its evidence does not support.
 
-Reproducibility shaped the engineering throughout. Each number in this report is a placeholder in
-the source text, filled from the results file written by the notebook run, so a figure cannot be
-mistyped or left stale after a change. The main notebook runs top to bottom in a fresh kernel with
-relative paths, and the full test suite runs before any change reaches the shared branch.
-
-Our proposal also listed a crossed random-effects model, an ordinal regression, an elastic-net
-feature model and a prediction-interval coverage audit. They are specified and partly built, but
-none had passed its tests and been merged by the deadline, so none is reported as a result here.
+Model 15, our challenger, is a gated mixture of experts. Its experts are the global mean, the user
+mean, the movie mean and the ridge bias baseline, and a softmax gate weighs them for each rating
+from how many earlier ratings its user and its movie have. We chose it because Milestone 3 showed
+the baseline failing where history is short: for new users it was no better than the movie mean. A
+model that leans on different experts for different histories is the direct response to that
+failure. The gate is fitted on the earlier half of the validation window and scored on the later
+half; the test window remains unread.
 
 ## Results and Interpretation
 
@@ -169,22 +177,31 @@ mean the new-user difference is {{/intervals/new users: baseline minus global me
 model knows comes from the movie side, and it does no better than simply ranking movies by their
 average rating.
 
-By star level, the model pulls its predictions towards the middle of the scale. Its RMSE is
-{{/scores/ridge bias baseline/per_star/4/rmse|.2f}} on four-star and
-{{/scores/ridge bias baseline/per_star/3/rmse|.2f}} on three-star ratings, but
-{{/scores/ridge bias baseline/per_star/2/rmse|.2f}} on two-star and
-{{/scores/ridge bias baseline/per_star/1/rmse|.2f}} on one-star ratings. Averaged over the five star
-levels with equal weight, its RMSE of {{/scores/ridge bias baseline/macro_star/rmse|.3f}} is no
-better than the unpenalised fit's ({{/scores/bias, no penalty/macro_star/rmse|.3f}}) and only a
-little better than the movie mean's ({{/scores/movie mean/macro_star/rmse|.3f}}). The penalty that
-lowers the overall error does so mostly by predicting common ratings well and rare ones badly.
+By star level, the baseline pulls its predictions towards the middle of the scale: its RMSE is
+{{/scores/ridge bias baseline/per_star/4/rmse|.2f}} on four-star but
+{{/scores/ridge bias baseline/per_star/1/rmse|.2f}} on one-star ratings, and averaged over the five
+star levels with equal weight it is no better than the unpenalised fit
+({{/scores/ridge bias baseline/macro_star/rmse|.3f}} against
+{{/scores/bias, no penalty/macro_star/rmse|.3f}}).
 
-By history, the error does not fall steadily with the number of ratings a user has. Users with the
-shortest non-empty histories have the highest error ({{/rmse_by_history/from=1/rmse|.3f}}), above
-even the new users' {{/rmse_by_history/from=0/rmse|.3f}}, while users with twenty to forty-nine
-ratings reach {{/rmse_by_history/from=20/rmse|.3f}} and users with five hundred or more reach
-{{/rmse_by_history/from=500/rmse|.3f}}. A handful of early ratings is apparently worse than none:
-it moves the user's bias, but not reliably in the right direction.
+Model 15 nearly ties the baseline. On the {{/model_15/held|,}} later validation ratings its RMSE is
+{{/model_15/scores/model 15/overall/rmse|.4f}} against
+{{/model_15/scores/ridge bias baseline/overall/rmse|.4f}}, and its MAE is
+{{/model_15/scores/model 15/overall/mae|.4f}} against
+{{/model_15/scores/ridge bias baseline/overall/mae|.4f}}. The paired RMSE difference is
+{{/model_15/interval/difference|+.5f}}, interval [{{/model_15/interval/low|+.5f}},
+{{/model_15/interval/high|+.5f}}], and the sign-flip test gives p =
+{{/model_15/sign_flip/p_value|.4f}}. The gain is consistent across users but its interval reaches
+zero, so our pre-registered rule records {{/model_15/verdict}}. The gate shows why the errors are not
+lower: it gives the baseline {{/model_15/routing/new user/ridge bias baseline|.0%}} of its weight for
+new users and {{/model_15/routing/returning user/ridge bias baseline|.0%}} for returning users. A
+mixture can only average its experts, and when one expert is best almost everywhere the best mixture
+is almost that expert; averaging in weaker experts also nudges MAE up. Its one extra signal is the
+movie mean for new users, given {{/model_15/routing/new user/movie mean|.0%}} of the weight.
+
+<!-- figure: model_15_gate_loss -->
+
+<!-- figure: model_15_rmse_by_bucket -->
 
 ## Conclusions and Discussion
 
@@ -194,6 +211,10 @@ user-level intervals that exclude zero, and regularisation is what makes it work
 The qualification matters just as much: for users the model has never seen, its advantage over the
 movie mean vanishes, and those users make up a large share of the ratings a real system receives
 in any later period.
+
+Model 15 did not change that answer: its gate learned to defer to the baseline, so its gain was too
+small to call. Combining models helps only when some expert beats the baseline somewhere, such as a
+newcomer model built on demographics and genres.
 
 Three limitations bound these conclusions. The evaluation uses a single temporal split, so the
 results describe one moment in the life of the service rather than an average over many. The
