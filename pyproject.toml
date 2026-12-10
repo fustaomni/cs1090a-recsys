@@ -36,6 +36,7 @@ dev = [
   "ipykernel>=6.30",
   "matplotlib>=3.10",
   "nbconvert[webpdf]>=7.16",
+  "scikit-learn>=1.6",
 ]
 
 [tool.ruff]
